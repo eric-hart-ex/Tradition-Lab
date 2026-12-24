@@ -12,7 +12,7 @@
 </style>
 <h1>传统文化与科学边界</h1><p>先动手找规律，再追问证据能支持什么结论。</p><div id="tabs"></div><div id="lab"></div><div class="row"><a href="index.html">← 实验室首页</a><a id="next"></a></div><footer>ERIC HART　 /　 TRADITION LAB　 ·　 文化与科学</footer></main>
 <script>
-const ids=["hetu","square","gua","wuxing","house","date","pillars","animals"],titles=["河图洛书","九宫格","八卦与六十四卦","阴阳五行","传统风水","黄道吉日","生辰八字","十二生肖"],qs=["两张图的黑白点，分别在数什么？","为什么八条线的和都是 15？","一根爻有两种状态，六根能搭出多少卦？","相生与相克，画出来有什么不同？","一栋前楼会遮住多少冬日阳光？","古人怎样择日？怎样检验“吉日”说法？","年、月、日、时如何写成八个字？","十二种动物从一开始就固定了吗？"]
+const ids=["hetu","square","gua","wuxing","house","date","pillars","animals"],titles=["河图洛书","九宫格","八卦与六十四卦","阴阳五行","传统风水","黄道吉日","生辰八字","十二生肖"],qs=["两张图的黑白点，分别在数什么？","为什么八条线的和都是 15？","一根爻有两种状态，六根能搭出多少卦？","相生与相克，画出来有什么不同？","一栋前楼会遮住多少冬日阳光？","天气不同，会怎样影响比较？","年、月、日、时如何写成八个字？","十二种动物从一开始就固定了吗？"]
 const $=i=>document.getElementById(i),put=(i,s)=>$(i).textContent=s,html=(i,s)=>$(i).innerHTML=s,val=i=>+$(i).value,R=n=>Array.from({length:n},(_,i)=>i),map=(arr,f)=>Array.from(arr,f).join(''),mod=(x,m)=>(x%m+m)%m
 const stem='甲乙丙丁戊己庚辛壬癸',branch='子丑寅卯辰巳午未申酉戌亥',zoo='鼠牛虎兔龙蛇马羊猴鸡狗猪',gz=i=>stem[mod(i,10)]+branch[mod(i,12)]
 const sources=[['岳麓书院 · 朱子对周易图像的改造','https://ylsy.hnu.edu.cn/info/1097/10158.htm'],['香港天文台 · 天干和地支','https://www.hko.gov.hk/sc/gts/time/stemsandbranches.htm'],['中国非遗网 · 生肖起源史料再审核','https://www.ihchina.cn/art/detail/id/30798.html'],['清华大学 · 睡虎地秦简《日书》研究','https://www.ctwx.tsinghua.edu.cn/__local/A/B7/D8/233610BE9DE5F567B975AEB0827_ADEA559C_5CBBB.pdf'],['古籍选读 · 论五行生克','https://www.gushiwen.cn/guwen/bookv_46653FD803893E4FB4AD68EA6C7CE3EC.aspx']]
@@ -73,12 +73,97 @@ put('heightV',h);put('distV',d);put('out',a>b?'阳光越过前楼':'前楼遮挡
 put('explain','太阳高度 '+a+'°，遮挡角 '+b.toFixed(2)+'°。光线越过楼顶需要楼距大于约 '+(h/t).toFixed(2)+' 米。临界楼距 = 高差 ÷ tan(太阳高度)。')
 html('house','<path d="M0 150H400" stroke="#a9c5bb"/><rect x="'+(x-28)+'" y="'+y+'" width="28" height="'+h*z+'" fill="#80b4ab"/><path d="M365 150L'+x+' '+y+'" stroke="white" stroke-dasharray="4 4"/><path d="M365 150L0 '+(150-365*t)+'" stroke="#ffc363" stroke-width="3" '+(a<=b?'stroke-dasharray="5 6"':'')+'/><circle cx="365" cy="150" r="5" fill="#ffcd88"/><text x="313" y="174" fill="white">观察点</text><text x="12" y="174" fill="white">南侧前楼</text>')};draw()}
 
+
+// Civil days are UTC-indexed integers representing dates in UTC+8.
+const DAY=86400000,dayOf=(y,m,d)=>Date.UTC(y,m-1,d)/DAY,iso=n=>new Date(n*DAY).toISOString().slice(0,10),minDay=dayOf(1901,1,1),maxDay=dayOf(2099,12,31)
+const terms='小寒 大寒 立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至'.split(' ')
+const builds='建除满平定执破危成收开闭',gods='青龙 明堂 天刑 朱雀 金匮 天德 白虎 玉堂 天牢 玄武 司命 勾陈'.split(' '),yellow=i=>[0,1,4,5,7,10].includes(i),cache=new Map()
+// Periodic approximation for apparent solar longitude (Julian centuries TT).
+const coeff=[403406,195207,119433,112392,3891,2819,1721,660,350,334,314,268,242,234,158,132,129,114,99,93,86,78,72,68,64,46,38,37,32,29,28,27,27,25,24,21,21,20,18,17,14,13,13,13,12,10,10,10,10]
+const phase=[270.54861,340.19128,63.91854,331.2622,317.843,86.631,240.052,310.26,247.23,260.87,297.82,343.14,166.79,81.53,3.5,132.75,182.95,162.03,29.8,266.4,249.2,157.6,257.8,185.1,69.9,8,197.1,250.4,65.3,162.7,341.5,291.6,98.5,146.7,110,5.2,342.6,230.9,256.1,45.3,242.9,115.2,151.8,285.3,53.3,126.6,205.7,85.9,146.1]
+const freq=[.9287892,35999.1376958,35999.4089666,35998.7287385,71998.20261,71998.4403,36000.35726,71997.4812,32964.4678,-19.441,445267.1117,45036.884,3.1008,22518.4434,-19.9739,65928.9345,9038.0293,3034.7684,33718.148,3034.448,-2280.773,29929.992,31556.493,149.588,9037.75,107997.405,-4444.176,151.771,67555.316,31556.08,-4561.54,107996.706,1221.655,62894.167,31437.369,14578.298,-31931.757,34777.243,1221.999,62894.511,-4442.039,107997.909,119.066,16859.071,-4.578,26895.292,-39.127,12297.536,90073.778]
+function sunLon(t){
+let sin=x=>Math.sin(x*Math.PI/180),s=coeff.reduce((a,c,i)=>a+c*sin(phase[i]+freq[i]*t),0)
+return mod(282.7771834+36000.76953744*t+.000005729577951308232*s-.005575+.0000974*sin(267.45+35999.01848*t)-.004778*sin(124.9-1934.134*t+.002063*t*t)-.0003667*sin(201.11+72001.5377*t+.00057*t*t),360)}
+function termList(y){
+if(cache.has(y))return cache.get(y)
+let dt=y<1920?-3+1.25*(y-1900):y<1950?21+.27*(y-1920):y<2000?29+.7*(y-1950):y<2025?64+.22*(y-2000):69.5+.45*(y-2025)+.011*(y-2025)**2
+let list=terms.map((name,i)=>{
+let n=dayOf(y,1,5)+i*365.2422/24
+for(let k=0;k<5;k++)n+=(mod(285+i*15-sunLon((n-10957.5+dt/86400)/36525)+180,360)-180)/.985647
+let local=n+1/3
+return {name,i,n:Math.floor(local),edge:Math.abs(local-Math.round(local))<.015,m:(1+Math.floor(i/2))%12}})
+cache.set(y,list);return list}
+function calc(n){
+let y=new Date(n*DAY).getUTCFullYear(),all=[...termList(y-1),...termList(y),...termList(y+1)],last=all.filter(t=>t.n<=n).pop(),j=all.filter(t=>t.n<=n&&t.i%2===0).pop(),next=all.find(t=>t.n>n&&t.i%2===0)
+let diff=n-dayOf(2000,1,7),r=mod(diff,60),d=r%12,m=j.m,b=mod(d-m,12),q=mod(2*m-4,12),g=mod(d-q,12)
+return {y,j,last,next,diff,r,d,m,b,q,g}}
+
+let chosen,practiceN
+const todayCN=()=>Math.floor(Date.now()/DAY+1/3)
+const examples=['赴任|动土','扫舍|开市','交易|栽种','修路|开渠','订盟|远行','修缮|搬家','拆卸|嫁娶','祭祀|登高','开市|诉讼','收纳|远行','开业|伐木','补垣|开市']
+function pickDay(s){if(!s||!Number.isFinite(Date.parse(s)))return put('msg','请填写完整有效的日期。');jump(Date.parse(s)/DAY)}
+function monthBy(k){let [y,m,d]=iso(chosen).split('-').map(Number);jump(Math.min(dayOf(y,m+k,d),dayOf(y,m+k+1,0)))}
+function seq(origin,d,arr){
+return '<div class="seq">'+map(R(12),i=>{let pos=(origin+i)%12;return '<div class="'+(pos===d?'hit ':'')+(i===0?'origin':'')+'">'+i+' · '+branch[pos]+'<b>'+arr[i]+'</b></div>'})+'</div>'}
+function jump(n){
+if(!Number.isInteger(n)||n<minDay||n>maxDay){$('ymd').value=iso(chosen);return put('msg','可选范围为 1901 年至 2099 年。')}
+chosen=n;put('msg','');$('ymd').value=iso(n)
+let {y,j,last,next,diff,r,d,m,b,q,g}=calc(n),month=+iso(n).slice(5,7),first=dayOf(y,month,1),ts=termList(y),kind=yellow(g)?'黄道':'黑道',label=i=>branch[i]+'（'+i+'）'
+html('week',map('一二三四五六日',s=>'<b>'+s+'</b>')+'<i></i>'.repeat(mod(first+3,7))+map(R(dayOf(y,month+1,1)-first),i=>{
+let z=first+i,t=ts.find(a=>a.n===z);return '<button class="'+(z===n?'on':t?'term':'')+'" onclick="jump('+z+')">'+(i+1)+'<span>'+(t?t.name:gz(z-dayOf(2000,1,7)))+'</span></button>'}))
+put('dateTitle',iso(n)+'　星期'+'一二三四五六日'[mod(n+3,7)])
+html('stats',map([gz(r)+'日',branch[m]+'月',builds[b]+'日',gods[g]],(s,i)=>'<div><small>'+['日干支','节月','建除',kind][i]+'</small><b>'+s+'</b></div>'))
+html('termNow','本月从 '+iso(j.n)+' '+j.name+' 起，到 '+iso(next.n)+' '+next.name+' 换月。<p class="hot">'+(last.n===n?'今天是'+last.name+(last.i%2?'，中气不换月。':'，月支从今天起前进一位。'):'最近经过的节气为'+last.name+'。')+'</p>')
+let [yes,no]=examples[b].split('|')
+html('advice','<b>'+gods[g]+'值日 → '+kind+'</b><br>'+builds[b]+'日查表 → 宜 '+yes+'　忌 '+no+'<br>换一个值神不会直接改变这张建除简表。')
+html('terms',map(ts,t=>'<button class="'+(t.i%2?'':'jie ')+(t.n===last.n?'chosen':'')+'" onclick="jump('+t.n+')">'+t.name+(t.edge?'*':'')+'<span>'+iso(t.n).slice(5)+'</span><span>'+(t.i%2?'中气':'入'+branch[t.m]+'月')+'</span></button>'))
+let before=calc(j.n-1)
+html('edgeNote','<p>交节对比　'+iso(j.n-1)+' 为'+branch[before.m]+'月、'+gz(before.r)+'日，排到“'+builds[before.b]+'”。次日'+j.name+'，日支和月支都前进一格，差值不变，仍排到“'+builds[before.b]+'”。</p>')
+html('math','<p>基准为 2000-01-07 甲子日，编号 0。选定日减去基准日，得到 '+diff+' 天。除以 60 取非负余数 '+r+'，所以是 <b>'+gz(r)+'日</b>。负余数加上除数，起点记作第 0 步。</p><p>天干从甲数 '+r%10+' 步到'+stem[r%10]+'，地支从子数 '+d+' 步到'+branch[d]+'。十二支编号如下。</p>'+seq(0,d,R(12).map(x=>x===d?'日支':x===m?'月支':'·'))+'<h3>建除从月支起「建」</h3>月支 '+label(m)+'，日支 '+label(d)+'。('+d+' − '+m+' + 12) 除以 12 余 '+b+'，得 <b>'+builds[b]+'日</b>。'+seq(m,d,builds)+'<h3>值神从青龙所在的地支起</h3>青龙起点 = (2 × '+m+' − 4 + 12) 除以 12 取余，得到 '+label(q)+'。再算 ('+d+' − '+q+' + 12) 除以 12 余 '+g+'，得 <b>'+gods[g]+' · '+kind+'</b>。'+seq(q,d,gods)+'<small>橙框表示起点，深绿表示日支。每行按从左到右读，窄屏继续读下一行。</small>')
+html('sixty',map(R(60),i=>'<span style="display:inline-block;width:78px">'+i+' '+gz(i)+'</span>'))
+html('rules',map(examples,(a,i)=>'<div>'+builds[i]+'日　宜 '+a.replace('|','　忌 ')+'</div>'))
+practiceN=n===maxDay?n-1:n+1
+let p=calc(practiceN)
+put('task','练习 '+iso(practiceN)+'，距甲子基准日 '+p.diff+' 天，月支为'+branch[p.m]+'，请算出日干支、建除、值神和分类。')
+html('quiz',map([R(60).map(gz),Array.from(builds),gods,['黄道','黑道']],(arr,i)=>'<select onchange="put(\'feedback\',\'\')" id="ans'+i+'" aria-label="'+['日干支','建除','值神','分类'][i]+'"><option value="">选'+['日干支','建除','值神','分类'][i]+'</option>'+map(arr,x=>'<option>'+x+'</option>')+'</select>')+btn('验算','checkDay()')+btn('打开这一天','jump(practiceN)'))
+put('feedback','')}
+function checkDay(){
+let p=calc(practiceN),a=[gz(p.r),builds[p.b],gods[p.g],yellow(p.g)?'黄道':'黑道']
+put('feedback',a.map((x,i)=>['干支','建除','值神','分类'][i]+($('ans'+i).value===x?' ✓':$('ans'+i).value?' 再算算':' 未选')).join('　'))}
 function dates(){
 page('<p>模拟两组各 100 场户外活动，数字均为虚构。先比较两组，再把天气条件调成一样。</p>'+slider('A','标为吉日组的晴天场次',80,0,100)+slider('B','普通日组的晴天场次',40,0,100)+'<div id="bars"></div>'+btn('让天气条件相同','act()'),'<p>模型假设晴天成功率 90%，雨天 40%，两组采用同一规则。预期成功场次 = 晴天场次 × 0.9 + 雨天场次 × 0.4。</p><h3>择日习俗怎样留下记录？</h3><p>秦简《日书》已记录按日子判断行事宜忌的做法。后世历书把历日和活动宜忌编排在一起。不同规则可以并存，不能把早期日书直接等同于今天的黄历。</p>','模拟展示天气差异如何影响比较。要检验择日主张，需事先定义成功标准，收集真实样本，并控制季节、天气和活动类型。',3)
 act=()=>{$('B').value=val('A');draw()}
 draw=()=>{let a=val('A'),b=val('B');put('AV',a);put('BV',b)
 html('bars',map([a,b],(x,i)=>'<p>'+['吉日组','普通组'][i]+'　预计成功 '+(40+x/2)+' 场</p><div style="background:#30605a;margin-bottom:15px"><div style="height:14px;background:#ffca76;width:'+(40+x/2)+'%"></div></div>'))
-put('out','两组相差 '+Math.abs(a-b)/2+' 个百分点');put('explain',a===b?'当天气构成相同，模型中的差异消失了。':'模型里“吉日”标签没有参与计算。只要晴天占比不同，两组就可能出现差距。')};draw()}
+put('out','两组相差 '+Math.abs(a-b)/2+' 个百分点');put('explain',a===b?'当天气构成相同，模型中的差异消失了。':'模型里“吉日”标签没有参与计算。只要晴天占比不同，两组就可能出现差距。')};draw();$("lab").insertAdjacentHTML("afterbegin",`<style>
+#al{margin-top:20px}#al .grid{grid-template-columns:1fr 1.15fr;gap:14px}#al .row{gap:6px}#al button{padding:7px 9px}#al .dark button:hover,#al .dark button.on{background:#ffcf80;color:#163f3d;border-color:#ffcf80}
+#al input{min-width:0}#al .week,#al .seq,#al .terms,#al .stats{display:grid;gap:4px;text-align:center;margin:12px 0}
+#al .week{grid-template-columns:repeat(7,1fr)}#al .seq{grid-template-columns:repeat(12,1fr)}#al .terms{grid-template-columns:repeat(8,1fr)}#al .stats{grid-template-columns:repeat(4,1fr)}
+#al .week button,#al .terms button{padding:6px 0;line-height:1.45;font-size:15px}#al .week span,#al .terms span{display:block;font-size:12px}
+#al .week .term{background:#b3dfcf}#al .week button.on{background:#ffcf80}#al .stats div,#al .seq div{background:#eeeadd;border-radius:8px;padding:8px 0}#al .stats b{font-size:21px;display:block}#al .seq div{font-size:14px}#al .seq b{display:block}#al .seq .hit{background:#164745;color:white}#al .seq .origin{box-shadow:inset 0 0 0 2px #c46436}
+#al .terms .jie{background:#daede4}#al .terms .chosen{background:#154947;color:white}#al .terms button:hover{color:white;background:#ad4028}
+#al h3{margin:14px 0 5px}#al .card{margin-bottom:12px}#al .grid .card{margin:0}#al .dark a{color:#ffda90}#al .flag{color:#ffda90}#al details p{overflow-wrap:anywhere}#al .week button:disabled{opacity:.35}#al button:disabled{cursor:default}
+@media(max-width:850px){#al .grid{grid-template-columns:1fr}#al .terms{grid-template-columns:repeat(4,1fr)}#al .seq{grid-template-columns:repeat(6,1fr)}#al .stats b{font-size:17px}#al .stats small{font-size:12px}#al .week button{font-size:14px}}
+</style>
+<article id="al">
+<small>实验 06　 /　黄道吉日　·　第一部分</small>
+<h2>选一天，亲手排出黄历</h2>
+<p>先找节月和日支，再从两个不同的起点数格子。试试点「立春前一天」，再点「后一天」。</p>
+<div class="grid"><section class="card dark">
+<div class="row"><input aria-label="公历日期" id="ymd" type="date" min="1901-01-01" max="2099-12-31" onchange="pickDay(this.value)"><button onclick="jump(todayCN())">今天</button></div>
+<div class="controls"><button onclick="monthBy(-1)">上月</button><button onclick="jump(chosen-1)">前一天</button><button onclick="jump(chosen+1)">后一天</button><button onclick="monthBy(1)">下月</button></div>
+<div class="week" id="week"></div><small>北京时间 · 1901—2099 年　金色选中，浅绿色为节气。其余日期下方标干支。</small>
+<div class="controls" style="margin-top:15px"><button onclick="jump(dayOf(2026,2,3))">立春前一天</button><button onclick="jump(dayOf(2026,12,24))">2026-12-24</button><button onclick="jump(dayOf(2000,1,7))">甲子基准日</button></div><div id="msg" class="flag" role="status"></div>
+</section>
+<section class="card"><small>当日排法　 /　按节换月 · 零点换日</small><h2 id="dateTitle" aria-live="polite"></h2><div id="stats" class="stats"></div><div id="termNow"></div><div class="proof" id="advice"></div><small>宜忌取自建除民俗示例，每项仅列一例。传统通书还会叠加其他规则，各版本可能不同。这里不据此推荐现实决策。</small>
+<p><button onclick="document.getElementById('practice').scrollIntoView()">自己算一遍 ↓</button> <button onclick="document.getElementById('science').scrollIntoView()">做对照实验 ↓</button></p></section></div>
+<section class="card"><h2>一 · 查节气，定月支</h2><p>从立春起寅月，惊蛰起卯月，依次顺推。绿色底为换月的十二个“节”，米色底为不换月的十二个“中气”。点击节气跳到当天。</p><div id="terms" class="terms"></div><div id="edgeNote"></div><small>采用东八区交节日整天归新月的日历口径。按太阳视黄经每过 15° 估算，临近午夜时日期可能差一天，星号标出估算距午夜约 22 分钟以内的节气。可对照<a href="https://www.hko.gov.hk/tc/gts/astronomy/Solar_Term.htm" target="_blank" rel="noopener">香港天文台节气表</a>。</small></section>
+<section class="card"><h2>二 · 算日干支，分两路数格</h2><div id="math"></div>
+<details><summary>查完整的 60 个干支序号和青龙起点</summary><div id="sixty"></div>寅申起子，卯酉起寅，辰戌起辰，巳亥起午，子午起申，丑未起戌。黄道六神为青龙、明堂、金匮、天德、玉堂、司命，另六神归黑道。此处“黄道”是择日分类。</details>
+</section>
+<section class="card" id="practice"><h2>三 · 自己推算相邻的一天</h2><p id="task"></p><div class="controls" id="quiz"></div><p id="feedback" aria-live="polite"></p><details><summary>查宜忌示例表与规则来源</summary><div id="rules"></div><p>参考《钦定协纪辨方书》卷四、卷七的<a href="https://lhttjdr.github.io/calendar/docs/folk/jianchu" target="_blank" rel="noopener">建除与黄道排法整理</a>、<a href="https://localpapa.com/kb/almanac/jianchu/" target="_blank" rel="noopener">民俗建除简表</a>和<a href="https://lhttjdr.github.io/calendar/docs/folk/shensha" target="_blank" rel="noopener">宜忌合参说明</a>。本页演示其中两套轮排与一层查表，不复原整本通书。</p></details></section>
+<h2 id="science">第二部分 · 怎样检验“吉日”说法？</h2><p>下面单独做一个虚构的天气实验。上方日期不参与模拟，试着让两组的晴天场次相同。</p></article>`);jump(Math.max(minDay,Math.min(maxDay,todayCN())))}
 function pillars(){
 let list=R(60).map(gz)
 page('<p>选择年、月、日、时四个条件，拼出四柱。这里练习配对规则，不对应指定生日。</p><label>年柱　'+sel('yr',list,42)+'</label><label>节月　'+sel('mo',Array.from('寅卯辰巳午未申酉戌亥子丑',x=>x+'月'),0)+'</label><label>日柱　'+sel('dy',list)+'</label><label>时辰　'+sel('hr',Array.from(branch,(x,i)=>x+'时 '+String((23+2*i)%24).padStart(2,'0')+' 时起'),6)+'</label><div id="cols" class="row"></div>','<p>年干决定寅月的起始天干，月支每走一步，月干也前进一步。日干同样决定子时起始天干。试着只改日柱，看时干是否一起变化。</p><p>节月按节气分界，例如立春起寅月。实际排盘还涉及换年、换日和时区约定，这里不核验所选年月是否存在所选日柱。</p><a href="ganzhi.html">按生日查春节分界的干支年 →</a>','四柱是四组时间符号，合计八个字。能按规则排列，不代表能据此判断个人命运。',1)
