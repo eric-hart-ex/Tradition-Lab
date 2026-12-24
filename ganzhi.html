@@ -4,12 +4,37 @@
 @media(max-width:850px){.grid{grid-template-columns:1fr}header{padding:12px 0}nav{gap:12px}.card{padding:15px}body{font-size:15px}}
 </style>
 <main><header><a href="index.html"><strong>传统科学实验室</strong></a><nav><a href="ganzhi.html">六十甲子</a><a href="sunlight.html">住宅日照</a></nav></header><style>#wheel{max-width:500px;margin:auto}#wheel g{transform-origin:250px 250px;transition:transform .48s ease-in-out}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}#list button{padding:7px 0}#list span{font-size:11px;opacity:.72;margin-right:4px}#year{width:125px}#birthday{width:100%}.dark{text-align:center}.pair{display:flex;gap:12px;margin:12px 0}.pair b{background:#e8efe7;flex:1;padding:10px;border-radius:8px;text-align:center}.pair b+ b{background:#f6ead5}@media(max-width:730px){#list{grid-template-columns:repeat(5,1fr)}} </style>
-<h1>十天干，十二地支</h1><p>两个圆盘每年各走一格。看正上方的红框，从甲子出发，要走多少年才能再次回到甲子？</p>
+<div class="pnav"><a href="#palmLab">跳到掐指教学 ↓</a></div><h1>十天干，十二地支</h1><p>两个圆盘每年各走一格。看正上方的红框，从甲子出发，要走多少年才能再次回到甲子？</p>
 <div class="grid"><div class="card dark"><small>外圈 · 十二地支　 /　 内圈 · 十天干</small><svg id="wheel" viewBox="0 0 500 500" aria-label="双环干支转盘"><circle cx="250" cy="250" r="238" stroke="#bfa673" fill="#174441"/><circle cx="250" cy="250" r="174" stroke="#bfa673" fill="#0e3536"/><circle cx="250" cy="250" r="108" stroke="#bfab82" fill="#123d3c"/><rect x="223" y="13" width="54" height="126" rx="14" fill="#b4462c"/><g id="outer"></g><g id="inner"></g><g fill="#ffe5ab" text-anchor="middle" font-family="serif"><text x="250" y="209" font-size="16" id="rank"></text><text x="250" y="271" font-size="54" id="center"></text><text x="250" y="308" font-size="20" id="animal"></text></g></svg><small>两轮同向转动，每步内圈 36°、外圈 30°</small></div>
 <div class="card"><div class="row"><label for="year">公历年份</label><input id="year" type="number" min="1" max="9999" value="2026"><button id="go">查询</button></div><div id="answer" class="hero"></div><div class="pair"><b id="stem"></b><b id="branch"></b></div><p id="desc" class="note"></p>
 <label for="birthday">按出生日期查生肖 <small>按农历正月初一换年</small></label><input id="birthday" type="date" min="1901-01-01" max="2099-12-31"><p id="hint" class="note" role="status">仅输入年份时，显示该年春节起的干支。日期仅在本机计算。</p>
-<div class="controls"><button id="minus">−1 年</button><button id="play" class="primary">演示 60 年</button><button id="plus">+1 年</button></div><div class="row" style="margin-top:14px"><label for="pos">甲子序号</label><output id="num"></output></div><input type="range" min="1" max="60" id="pos"><div class="row"><button id="reset">回到 1984 甲子</button><select id="speed" aria-label="演示速度"><option value="1400">慢速</option><option value="850" selected>常速</option><option value="530">快速</option></select></div><p id="progress" class="note"></p></div></div>
-<div class="card"><div class="row"><h2>六十甲子表</h2><small>点击任一组合，跳到这一轮的对应年份</small></div><div id="list"></div></div>
+<div class="controls"><button id="minus">−1 年</button><button id="play" class="primary">演示 60 年</button><button id="plus">+1 年</button></div><div class="row" style="margin-top:14px"><label for="pos">甲子序号</label><output id="num"></output></div><input type="range" min="1" max="60" id="pos"><div class="row"><button id="reset">回到 1984 甲子</button><select id="speed" aria-label="演示速度"><option value="1400">慢速</option><option value="850" selected>常速</option><option value="530">快速</option></select></div><button id="learn" style="width:100%;margin-top:12px">用掌诀演示当前干支年 ↓</button><p id="progress" class="note"></p></div></div>
+<style>
+#palmLab{margin:18px 0;scroll-margin-top:12px}#palmLab button{font-size:14px;padding:6px 10px}.hands{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}.hand{width:100%;max-width:435px;position:relative;margin:auto}.hand svg{width:100%}.hand.flip svg{transform:scaleX(-1)}#palmLab .hand button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;width:10%;aspect-ratio:1;font:bold clamp(16px,2vw,22px) serif;border:1px solid #c8ae87;color:#8f341e;background:#fff9e9}
+#board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px;max-width:360px;margin:12px auto;aspect-ratio:1.28}
+#focusBranch{grid-area:2/2/4/4;display:grid;align-content:center;text-align:center;background:#133e3c;color:#ffe9bf;border-radius:10px;font-size:14px}#focusBranch strong{font: bold 26px serif}
+#palmLab #board button{font-size:19px;padding:2px;line-height:1.25}#board span{display:block;font:12px system-ui}
+#palmLab button.picked{background:#a73721!important;color:#fff!important;box-shadow:0 0 0 3px #f3cb8b;border-color:#a73721}
+#palmLab .visited{background:#d8e9dc!important;color:#1c5e4d!important}
+.palmfoot{text-align:center}.practice{border-top:1px solid #dcd9cb;margin-top:18px;padding-top:15px}.practice input{width:110px}.practice .row{justify-content:flex-start}.steps{padding:14px;background:#edf2e8;border-radius:10px;margin:12px 0}.steps p{margin:3px 0}.pnav{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.pnav a{border-bottom:1px dotted #ad4028;color:#ad4028}#route{margin:12px 0;display:flex;gap:5px;flex-wrap:wrap}#route span{border:1px solid #d2cfbf;border-radius:6px;padding:4px 8px}#route .now{background:#133e3c;color:white}#readout{min-height:3em}#palmLab button:focus-visible{outline:3px solid #429583}
+@media(max-width:740px){.hands{grid-template-columns:1fr;gap:5px}#palmLab .hand{max-width:310px}#board{max-width:284px}#palmLab h2{font-size:22px}}
+</style>
+<section class="card" id="palmLab">
+<div class="row"><h2>十二地支掌诀</h2><button id="mirror">切换到左手</button></div>
+<p id="which">按参考图看右手，掌心朝自己。用拇指点无名指根的「子」，再点中指根的「丑」、食指根的「寅」。</p>
+<div class="hands"><div><div class="hand" id="hand"><svg viewBox="0 0 420 450" aria-hidden="true">
+<defs><linearGradient id="skin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#e7c499"/></linearGradient></defs>
+<path d="M167 435 Q166 414 139 388 Q114 363 98 331 L69 294 Q52 270 24 265 C-2 260 14 233 42 233 Q76 235 108 270 Q131 294 139 262 L83 94 Q73 59 99 53 Q121 47 131 78 L188 225 Q195 238 200 219 L196 50 Q193 12 220 12 Q247 12 247 47 L254 222 Q257 242 267 219 L288 70 Q293 40 315 44 Q339 48 335 78 L321 244 Q321 260 331 246 L371 147 Q382 122 401 132 Q419 141 407 171 L369 279 Q360 303 354 345 Q349 383 325 408 L322 435" fill="url(#skin)" stroke="#875638" stroke-width="3" stroke-linecap="round"/>
+<g fill="none" stroke="#ad805a" stroke-width="2.4" stroke-linecap="round"><path d="M143 262 Q205 275 230 367 M151 294 Q210 283 290 339 M182 255 Q261 284 340 283 M107 278 Q91 285 87 305 M195 403 Q241 392 296 408 M207 105l27 -2 M208 164l27 -1 M293 128l25 4 M284 183l23 3 M124 119l-18 7 M141 172l-18 8 M369 187l22 10 M351 232l24 9"/></g></svg></div>
+<div class="palmfoot"><b id="liveYear" class="hot"></b><br><small id="orientation"></small></div></div>
+<div><div class="row"><b>地盘图 · 同一套指位</b><button id="hideLetters">遮字练习</button></div><div id="board"><div id="focusBranch"></div></div><div id="readout" aria-live="polite"></div><div class="controls"><button id="prevBranch">倒退一格</button><button id="chant">逐格认读</button><button id="nextBranch">前进一格</button></div></div></div>
+<div class="practice"><h2>掐指三步法</h2>
+<div class="row"><label for="pyear">目标年份</label><input id="pyear" type="number" min="1" max="9999" value="1894"><button class="primary" id="solve">开始推算</button><button id="ex1894">1894 甲午</button><button id="ex2026">2026 丙午</button><button id="ex1911">1911 辛亥</button></div>
+<div class="steps"><p id="one"></p><p id="two"></p><p id="three"></p></div>
+<div class="controls"><button id="toStart">回到起点</button><button id="stepBack">上一步</button><button id="stepNext">下一步</button><button class="primary" id="walk">自动掐指</button></div><div id="route"></div>
+<p id="verify" class="note"></p>
+<details><summary>看拼音、生肖和五行口诀</summary><p id="pinyin"></p><p>子水鼠、丑土牛、寅木虎、卯木兔。<br>辰土龙、巳火蛇、午火马、未土羊。<br>申金猴、酉金鸡、戌土狗、亥水猪。</p><p>从子数第一位，奇数位为阳支，偶数位为阴支。五行为传统记忆分类，计算年份只用地支顺序。注意「巳 sì」与「己 jǐ」字形相近。</p></details>
+<p class="note">按该年春节起算。查具体生日时，先在上方选择日期，再点「用掌诀演示」。</p><a href="#year">↑ 返回双转盘查询</a></div></section><div class="card"><div class="row"><h2>六十甲子表</h2><small>点击任一组合，跳到这一轮的对应年份</small></div><div id="list"></div></div>
 <details open><summary>为什么没有甲丑年？</summary><p>从甲子出发，两个序列同时前进，奇数位只配奇数位，偶数位只配偶数位。因此阳干配阳支，阴干配阴支。第 10 步天干归位，第 12 步地支归位，两者第一次同时归位是第 60 步，即 10 与 12 的最小公倍数。</p><small>年份按公元纪年推算，1984 年为甲子。生日模式支持 1901—2099 年，以中国农历春节为界，不采用立春换年。阴阳为传统分类。参考 <a href="https://www.hko.gov.hk/tc/gts/time/stemsandbranches.htm">香港天文台 · 天干和地支</a>。</small></details><footer>ERIC HART　 /　 TRADITION LAB　 ·　 互动科普</footer></main><script>const $=i=>document.getElementById(i),mod=(x,m)=>(x%m+m)%m;const A='甲乙丙丁戊己庚辛壬癸',B='子丑寅卯辰巳午未申酉戌亥',Z='鼠牛虎兔龙蛇马羊猴鸡狗猪',pair=n=>A[mod(n,10)]+B[mod(n,12)]
 function ring(el,chars,r){$(el).innerHTML=Array.from(chars,(v,i)=>{let a=i*360/chars.length;return '<path d="M250 '+(250-r-28)+'v56" transform="rotate('+(a+180/chars.length)+' 250 250)" stroke="#d7cc9444"/><text text-anchor="middle" fill="#fff1d2" font-family="serif" font-size="29" transform="rotate('+a+' 250 250)" x="250" y="'+(260-r)+'">'+v+'</text>'}).join('')}
 ring('outer',B,205);ring('inner',A,141)
@@ -24,4 +49,49 @@ $('go').onclick=()=>choose(+$('year').value);$('year').onkeydown=ev=>{if(ev.key=
 $('birthday').onchange=()=>{let s=$('birthday').value;if(!s||!$('birthday').validity.valid){$('hint').textContent='请填写 1901 至 2099 年的完整日期';return}
 let yr=+s.slice(0,4),ny=[219,208,129,216,204,125,213,202,122,210,130,218,206,126,214,203,123,211,201,220,208,128,216,205,124,213,202,123,210,130,217,206,126,214,204,124,211,131,219,208,127,215,205,125,213,202,122,210,129,217,206,127,214,204,124,212,131,218,208,128,215,205,125,213,202,121,209,130,217,206,127,215,203,123,211,131,218,207,128,216,205,125,213,202,220,209,129,217,206,127,215,204,123,210,131,219,207,128,216,205,124,212,201,122,209,129,218,207,126,214,203,123,210,131,219,208,128,216,205,125,212,201,122,210,129,217,207,126,213,202,123,211,131,219,208,128,215,204,124,212,201,122,210,130,217,206,126,214,202,123,211,201,219,208,128,215,204,124,212,202,121,209,129,217,205,126,214,203,123,211,131,219,207,127,215,205,124,212,202,122,209,129,217,206,126,214,203,124,210,130,218,207,127,215,205,125,212,201,121][yr-1901],prior=+s.slice(5).replace('-','')<ny;choose(yr-Number(prior),true);$('hint').textContent=yr+' 年春节为 '+Math.floor(ny/100)+' 月 '+ny%100+' 日。'+(prior?'生日在春节前，按上一农历年计算。':'生日已到春节或在春节后。')}
 $('pos').oninput=()=>choose(year-mod(year-1984,60)+Number($('pos').value)-1);$('minus').onclick=()=>choose(year-1);$('plus').onclick=()=>choose(year+1);$('reset').onclick=()=>choose(1984)
-$('play').onclick=()=>{if(timer){stop();$('progress').textContent='演示已停止，已走 '+count+' 年。';return}if(year>9939){$('hint').textContent='完整演示请选 9939 年及以前。';return}choose(year);origin=year;count=0;$('play').textContent='停止演示';function tick(){year++;count++;draw();$('progress').textContent=origin+' → '+year+'　已走 '+count+' 年'+(count===60?'，回到'+pair(year-1984)+'！':'');if(count===60)stop();else timer=setTimeout(tick,+$('speed').value)}tick()};$('inner').style.transition=$('outer').style.transition='none';draw();requestAnimationFrame(()=>requestAnimationFrame(()=>{$('inner').style.transition=$('outer').style.transition=''}))</script></html>
+$('play').onclick=()=>{if(timer){stop();$('progress').textContent='演示已停止，已走 '+count+' 年。';return}if(year>9939){$('hint').textContent='完整演示请选 9939 年及以前。';return}choose(year);origin=year;count=0;$('play').textContent='停止演示';function tick(){year++;count++;draw();$('progress').textContent=origin+' → '+year+'　已走 '+count+' 年'+(count===60?'，回到'+pair(year-1984)+'！':'');if(count===60)stop();else timer=setTimeout(tick,+$('speed').value)}tick()};$('inner').style.transition=$('outer').style.transition='none';draw();requestAnimationFrame(()=>requestAnimationFrame(()=>{$('inner').style.transition=$('outer').style.transition=''}))
+;{
+const xy=[[289,246],[225,237],[163,247],[140,191],[121,139],[103,81],[222,44],[311,74],[390,161],[371,207],[352,251],[334,296]]
+const pin='zǐ chǒu yín mǎo chén sì wǔ wèi shēn yǒu xū hài'.split(' '),place='无名指根 中指根 食指根 食指下指节 食指上指节 食指尖 中指尖 无名指尖 小指尖 小指上指节 小指下指节 小指根'.split(' '),elem='水土木木土火火土金金土水',slots=[15,14,13,9,5,1,2,3,4,8,12,16]
+let flipped=false,blind=false,focus=6,clockId=null,route=[],at=0,target=1894,quiz=0
+function cancelPalm(){clearInterval(clockId);clockId=null;$('chant').textContent='逐格认读';$('walk').textContent='自动掐指'}
+const pads=['hand','board'].map(id=>Array.from(B,(c,i)=>{let b=document.createElement('button');$(id).append(b);b.onclick=()=>{cancelPalm();if(blind){$('readout').textContent=i===quiz?'答对了！'+B[i]+'在'+place[i]+'。请点下一位「'+B[(i+1)%12]+'」。':'再试一次，找「'+B[quiz]+'」的指位。';if(i!==quiz)return;quiz=(i+1)%12}display(i)};return b}))
+function display(i,trail=[]){focus=mod(i,12);let f=focus;$('liveYear').textContent=blind?'请点「'+B[quiz]+'」':B[f]+' · '+place[f]
+pads.forEach((arr,k)=>arr.forEach((b,j)=>{if(!k){b.style.left=(flipped?420-xy[j][0]:xy[j][0])/4.2+'%';b.style.top=xy[j][1]/4.5+'%'}else{let p=slots[j]-1;b.style.gridRow=1+Math.floor(p/4);b.style.gridColumn=flipped?4-p%4:1+p%4}
+b.className=j===f?'picked':trail.includes(j)?'visited':'';b.innerHTML=blind?'？':B[j]+(k?'<span>'+pin[j]+'</span>':'');b.setAttribute('aria-label',place[j]+(blind?'':B[j]));b.setAttribute('aria-pressed',j===f?'true':'false')}))
+$('orientation').textContent=(flipped?'左手 · 逆时针':'右手 · 顺时针')+'顺数，年份减少时反向走'
+$('focusBranch').innerHTML=blind?'请点「'+B[quiz]+'」':'<strong>'+B[f]+' '+pin[f]+'</strong>'+(f+1)+' / 12 · '+Z[f]+'<br>'+(f%2?'阴支':'阳支')+' · '+elem[f]
+if(!blind)$('readout').innerHTML='<b>'+place[f]+' · '+B[f]+elem[f]+Z[f]+'</b><br>上一位 '+B[(f+11)%12]+'　→　'+B[f]+'　→　下一位 '+B[(f+1)%12]
+}
+function mode(v){blind=v;$('hideLetters').textContent=v?'显示答案':'遮字练习';if(v){quiz=0;$('readout').textContent='从子开始，依次点出十二个位置。'}display(v?11:focus)}
+$('hideLetters').onclick=()=>{cancelPalm();mode(!blind)}
+$('mirror').onclick=()=>{flipped=!flipped;$('hand').classList.toggle('flip',flipped);$('which').textContent=(flipped?'左手，拇指在画面右侧':'右手，拇指在画面左侧')+'，掌心朝自己。从无名指根的「子」走到中指根的「丑」，再到食指根的「寅」。';$('mirror').textContent=flipped?'切换到右手':'切换到左手';display(focus)}
+for(let [id,d] of [['prevBranch',-1],['nextBranch',1]])$(id).onclick=()=>{cancelPalm();mode(false);display(focus+d)}
+$('chant').onclick=()=>{let running=$('chant').textContent==='暂停跟读';cancelPalm();if(running)return;mode(false);display(0);let n=0;$('chant').textContent='暂停跟读';clockId=setInterval(()=>{display(++n);if(n===12)cancelPalm()},1100)}
+function renderStep(){
+let y=route[at],f=mod(y-4,12),done=at===route.length-1
+display(f,route.slice(0,at).map(v=>mod(v-4,12)));$('liveYear').textContent=y+' 年 · '+B[f]+' · '+place[f]+' · '+at+'/'+(route.length-1)+' 步'
+$('three').textContent='③ '+(at?'第 '+at+' 步':'起点 · 0 步')+'　'+y+' 年 '+B[f]+'（'+place[f]+'）'+(done?'　合起来是 '+pair(target-4)+'年，属'+Z[f]+'。':'')
+$('route').innerHTML=route.slice(0,at+1).map((v,i)=>'<span class="'+(i===at?'now':'')+'">'+v+' '+B[mod(v-4,12)]+'</span>').join('')
+$('stepBack').disabled=at===0;$('stepNext').disabled=done;$('walk').disabled=route.length===1
+$('verify').textContent=done?'验算：'+target+' ÷ 12 余 '+target%12+'，'+target%12+' − 3'+(target%12<=3?' ＋ 12':'')+' ＝ '+(f+1)+'，第 '+(f+1)+' 位就是「'+B[f]+'」。减完小于或等于 0 就加 12。':'每过 12 年地支重复，整轮可以跳过。起点不算第一步。'
+if(done)cancelPalm()}
+function plan(y,auto=false){cancelPalm();if(!Number.isInteger(y)||y<1||y>9999){$('verify').textContent='请输入 1 至 9999 的公历年份。';return}
+stop();mode(false);target=y;$('pyear').value=y;let rem=mod(y-2020,12),delta=rem>6?rem-12:rem,start=y-delta
+if(y===2026){start=2024;delta=2}
+if(start<1||start>9999){start=y-rem;delta=rem}
+route=Array.from({length:Math.abs(delta)+1},(_,i)=>start+i*Math.sign(delta));at=0
+$('one').textContent='① 定天干　'+y+' 尾数 '+y%10+'，'+y%10+' − 3'+(y%10<=3?' ＋ 10':'')+' ＝ '+(mod(y-4,10)+1)+'，取「'+A[mod(y-4,10)]+'」。'
+$('two').textContent='② 定地支　'+(y===2026?'从 2024 甲辰的辰位':start===2020?'从 2020 庚子的子位':'2020 '+(start>2020?'＋':'−')+' '+Math.abs(start-2020)/12+' × 12 ＝ '+start+'，从子位')+(delta===0?'出发，原地不动。':(delta>0?'顺数 ':'倒数 ')+Math.abs(delta)+' 格。')
+renderStep();if(auto&&delta){playRoute();if(innerWidth<741)$('palmLab').scrollIntoView()}}
+function playRoute(){if($('walk').textContent==='暂停掐指'){cancelPalm();return}cancelPalm();mode(false);if(at===route.length-1)at=0;renderStep();if(route.length===1)return;$('walk').textContent='暂停掐指';clockId=setInterval(()=>{at++;renderStep()},1200)}
+$('walk').onclick=playRoute
+for(let [id,n] of [['stepBack',-1],['stepNext',1],['toStart',0]])$(id).onclick=()=>{cancelPalm();mode(false);at=n?at+n:0;renderStep()}
+$('solve').onclick=()=>plan(+$('pyear').value,true)
+$('pyear').onkeydown=ev=>{if(ev.key==='Enter')$('solve').click()}
+for(let y of [1894,2026,1911])$('ex'+y).onclick=()=>plan(y,true)
+$('learn').onclick=()=>{plan(year,true);$('palmLab').scrollIntoView()}
+$('pinyin').textContent=Array.from(B,(v,i)=>v+'（'+pin[i]+'）').join('、')
+plan(1894);at=route.length-1;renderStep()
+}
+</script></html>
