@@ -144,6 +144,37 @@ html('house','<path d="M0 150H400" stroke="#a9c5bb"/><rect x="'+(x-28)+'" y="'+y
 
 
 // Civil days are UTC-indexed integers representing dates in UTC+8.
+/* BEGIN Tradition lunar v1
+Hong Kong Observatory calendar https://www.hko.gov.hk/tc/gts/time/conversion.htm
+Data transcription https://github.com/qianniu2009/dsh-suishi/blob/main/src/parts/10-cal-data.js
+1901..2099: [first Gregorian day since 1970, month lengths (1=30), intercalary ordinal]. */
+const traditionLunar=(()=>{
+const rows=[[-25153,1874,0],[-24799,3749,0],[-24444,5706,6],[-24061,1611,0],[-23707,2715,0],[-23352,5462,5],[-22968,1386,0],[-22614,2905,0],[-22259,5970,3],[-21875,1874,0],[-21521,6949,7],[-21137,2853,0],[-20783,2635,0],[-20429,5291,6],[-20045,685,0],[-19691,1387,0],[-19336,2921,3],[-18952,3497,0],[-18597,7570,8],[-18213,3730,0],[-17859,3365,0],[-17505,6733,6],[-17121,2646,0],[-16767,694,0],[-16413,5557,5],[-16028,1748,0],[-15674,3753,0],[-15319,7826,3],[-14935,3730,0],[-14581,3366,7],[-14198,1323,0],[-13844,2647,0],[-13489,4790,6],[-13105,2906,0],[-12750,1748,0],[-12396,3785,4],[-12012,1865,0],[-11658,5779,8],[-11274,2707,0],[-10920,1323,0],[-10566,2651,7],[-10182,2733,0],[-9827,1386,0],[-9473,6997,5],[-9088,2980,0],[-8734,2889,0],[-8380,6803,3],[-7996,2709,0],[-7642,5421,8],[-7258,1334,0],[-6904,2733,0],[-6549,5546,6],[-6165,1458,0],[-5811,3493,0],[-5456,7498,4],[-5072,3402,0],[-4718,2709,9],[-4335,2711,0],[-3980,1366,0],[-3626,2741,7],[-3242,2773,0],[-2887,1746,0],[-2533,3749,5],[-2149,3749,0],[-1794,1610,0],[-1441,3223,4],[-1057,2715,0],[-702,5466,8],[-318,1386,0],[36,2921,0],[391,5970,6],[775,2898,0],[1129,2853,0],[1483,5707,5],[1867,2635,0],[2221,5291,9],[2605,685,0],[2959,1389,0],[3314,2921,7],[3698,3497,0],[4053,3474,0],[4407,7461,5],[4791,3365,0],[5145,6733,11],[5529,2646,0],[5883,694,0],[6237,1461,7],[6621,1749,0],[6976,3753,0],[7331,7826,6],[7715,3730,0],[8069,3366,0],[8423,2646,4],[8806,2647,0],[9161,5334,9],[9545,858,0],[9899,1749,0],[10254,5833,6],[10638,1865,0],[10992,1683,0],[11346,5419,5],[11730,1323,0],[12084,2651,0],[12439,5466,3],[12823,1386,0],[13177,6997,8],[13562,2980,0],[13916,2889,0],[14270,6803,6],[14654,2709,0],[15008,1325,0],[15362,2733,5],[15746,2741,0],[16101,5546,10],[16485,1490,0],[16839,3493,0],[17194,7498,7],[17578,3402,0],[17932,3221,0],[18286,5422,5],[18670,1366,0],[19024,2741,0],[19379,5554,3],[19763,1746,0],[20117,3749,7],[20501,1829,0],[20855,1611,0],[21209,3223,6],[21593,3243,0],[21948,1370,0],[22302,2774,4],[22686,2921,0],[23041,5970,12],[23425,2898,0],[23779,2853,0],[24133,6731,7],[24517,2635,0],[24871,1195,0],[25225,1371,6],[25609,1453,0],[25964,2922,0],[26319,6994,3],[26703,3474,0],[27057,7461,8],[27441,3365,0],[27795,2645,0],[28149,5293,6],[28533,1206,0],[28887,1461,0],[29242,3498,4],[29626,3785,0],[29981,7826,9],[30365,3730,0],[30719,3366,0],[31073,2646,7],[31456,2647,0],[31811,1366,0],[32165,1749,5],[32549,1877,0],[32904,1865,0],[33258,3731,4],[33642,1683,0],[33996,5419,8],[34380,1323,0],[34734,2651,0],[35089,5466,6],[35473,1386,0],[35827,2917,0],[36182,5962,5],[36566,2890,0],[36920,6805,9],[37304,2709,0],[37658,1325,0],[38012,2733,7],[38396,2741,0],[38751,1450,0],[39105,2981,5],[39489,3493,0],[39844,3402,0],[40198,7317,4],[40582,3222,0],[40936,6478,8],[41320,1366,0],[41674,2741,0],[42029,5554,6],[42413,1746,0],[42767,3749,0],[43122,3658,5],[43505,1675,0],[43859,3223,9],[44243,1195,0],[44597,1371,0],[44952,2774,7],[45336,2922,0],[45691,1874,0],[46045,5925,5],[46429,2885,0],[46783,2699,0],[47137,5275,3]]
+const first=Date.UTC(1901,0,1)/86400000,last=Date.UTC(2099,11,31)/86400000
+const sequence=[],byYear=new Map(),names='正 二 三 四 五 六 七 八 九 十 十一 腊'.split(' ')
+function add(start,y,m,leap,len){
+if(start>last)return
+const label=(leap?'闰':'')+names[m-1]+'月',item={start,y,m,leap,len,label}
+sequence.push(item)
+if(!byYear.has(y))byYear.set(y,[])
+byYear.get(y).push(item)}
+add(-25212,1900,11,false,29);add(-25183,1900,12,false,30)
+rows.forEach(([start,bits,extra],i)=>{
+for(let j=1;j<=12+Number(extra>0);j++){
+let len=29+((bits>>(j-1))&1)
+add(start,1901+i,j-Number(extra>0&&j>=extra),j===extra,len);start+=len}
+if(i+1<rows.length&&start!==rows[i+1][0])throw Error('农历年表不连续 '+(1901+i))})
+function dayName(d){return d%10===0?['','初十','二十','三十'][d/10]:['初','十','廿'][Math.floor(d/10)]+'一二三四五六七八九'[d%10-1]}
+function from(n){
+if(!Number.isInteger(n)||n<first||n>last)throw RangeError('公历限 1901—2099 年')
+let lo=0,hi=sequence.length
+while(hi-lo>1){let i=(lo+hi)>>1;if(sequence[i].start<=n)lo=i;else hi=i}
+let a=sequence[lo],d=n-a.start+1
+return {year:a.y,month:a.m,leap:a.leap,day:d,label:a.label,text:a.y+'年'+a.label+dayName(d)}}
+function months(y){return (byYear.get(y)||[]).map(a=>({name:a.label,days:Array.from({length:a.len},(_,i)=>({n:a.start+i,d:i+1})).filter(o=>o.n>=first&&o.n<=last)}))}
+return {from,months,dayName,spring:y=>rows[y-1901][0]}
+})()
+/* END Tradition lunar */
 const DAY=86400000,dayOf=(y,m,d)=>Date.UTC(y,m-1,d)/DAY,iso=n=>new Date(n*DAY).toISOString().slice(0,10),minDay=dayOf(1901,1,1),maxDay=dayOf(2099,12,31)
 const terms='小寒 大寒 立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至'.split(' ')
 const builds='建除满平定执破危成收开闭',gods='青龙 明堂 天刑 朱雀 金匮 天德 白虎 玉堂 天牢 玄武 司命 勾陈'.split(' '),yellow=i=>[0,1,4,5,7,10].includes(i),cache=new Map()
@@ -181,7 +212,7 @@ chosen=n;put('msg','');$('ymd').value=iso(n)
 let {y,j,last,next,diff,r,d,m,b,q,g}=calc(n),month=+iso(n).slice(5,7),first=dayOf(y,month,1),ts=termList(y),kind=yellow(g)?'黄道':'黑道',label=i=>branch[i]+'（'+i+'）'
 html('week',map('一二三四五六日',s=>'<b>'+s+'</b>')+'<i></i>'.repeat(mod(first+3,7))+map(R(dayOf(y,month+1,1)-first),i=>{
 let z=first+i,t=ts.find(a=>a.n===z);return '<button class="'+(z===n?'on':t?'term':'')+'" onclick="jump('+z+')">'+(i+1)+'<span>'+(t?t.name:gz(z-dayOf(2000,1,7)))+'</span></button>'}))
-put('dateTitle',iso(n)+'　星期'+'一二三四五六日'[mod(n+3,7)])
+put('dateTitle',iso(n)+'　星期'+'一二三四五六日'[mod(n+3,7)]);put('hkoDate','农历 '+traditionLunar.from(n).text)
 html('stats',map([gz(r)+'日',branch[m]+'月',builds[b]+'日',gods[g]],(s,i)=>'<div><small>'+['日干支','节月','建除',kind][i]+'</small><b>'+s+'</b></div>'))
 html('termNow','本月从 '+iso(j.n)+' '+j.name+' 起，到 '+iso(next.n)+' '+next.name+' 换月。<p class="hot">'+(last.n===n?'今天是'+last.name+(last.i%2?'，中气不换月。':'，月支从今天起前进一位。'):'最近经过的节气为'+last.name+'。')+'</p>')
 let [yes,no]=examples[b].split('|')
@@ -225,7 +256,7 @@ put('out','两组相差 '+Math.abs(a-b)/2+' 个百分点');put('explain',a===b?'
 <div class="week" id="week"></div><small>北京时间 · 1901—2099 年　金色选中，浅绿色为节气。其余日期下方标干支。</small>
 <div class="controls" style="margin-top:15px"><button onclick="jump(dayOf(2026,2,3))">立春前一天</button><button onclick="jump(dayOf(2026,12,24))">2026-12-24</button><button onclick="jump(dayOf(2000,1,7))">甲子基准日</button></div><div id="msg" class="flag" role="status"></div>
 </section>
-<section class="card"><small>当日排法　 /　按节换月 · 零点换日</small><h2 id="dateTitle" aria-live="polite"></h2><div id="stats" class="stats"></div><div id="termNow"></div><div class="proof" id="advice"></div><small>宜忌取自建除民俗示例，每项仅列一例。传统通书还会叠加其他规则，各版本可能不同。这里不据此推荐现实决策。</small>
+<section class="card"><small>当日排法　 /　按节换月 · 零点换日</small><h2 id="dateTitle" aria-live="polite"></h2><b id="hkoDate"></b><div id="stats" class="stats"></div><div id="termNow"></div><div class="proof" id="advice"></div><small>宜忌取自建除民俗示例，每项仅列一例。传统通书还会叠加其他规则，各版本可能不同。这里不据此推荐现实决策。</small>
 <p><button onclick="document.getElementById('practice').scrollIntoView()">自己算一遍 ↓</button> <button onclick="document.getElementById('science').scrollIntoView()">做对照实验 ↓</button></p></section></div>
 <section class="card"><h2>一 · 查节气，定月支</h2><p>从立春起寅月，惊蛰起卯月，依次顺推。绿色底为换月的十二个“节”，米色底为不换月的十二个“中气”。点击节气跳到当天。</p><div id="terms" class="terms"></div><div id="edgeNote"></div><small>采用东八区交节日整天归新月的日历口径。按太阳视黄经每过 15° 估算，临近午夜时日期可能差一天，星号标出估算距午夜约 22 分钟以内的节气。可对照<a href="https://www.hko.gov.hk/tc/gts/astronomy/Solar_Term.htm" target="_blank" rel="noopener">香港天文台节气表</a>。</small></section>
 <section class="card"><h2>二 · 算日干支，分两路数格</h2><div id="math"></div>
@@ -391,9 +422,8 @@ for(let m=0;m<=1440;m+=step){if(m<1440&&fn(m).hit){count+=step;if(start===null)s
 let r=solar(n)(V('clock')*60),days=dayOf(y+1,1,1)-dayOf(y,1,1),ts=termList(y)
 out('<h2>窗中心 · '+(r.hit?'有直射':'无直射')+'</h2>高度 '+fmt(r.alt)+'°　方位 '+fmt(r.az)+'°'+note('朝阳时前楼遮住窗下部 '+fmt(r.shade)+' m。地面光斑最远垂直进深 '+fmt(r.deep)+' m（按无限进深）。')+tab([['日期','直射时段','分钟'],...[n,ts[11].n,ts[23].n].map(j=>{let [c,l]=scan(j);return [iso(j),l,c]})])+'<h3>全年窗中心直射时长</h3>'+chart(path('M10 10V158H350')+path(map(R(days),j=>(j?'L':'M')+(10+339*j/days)+' '+(158-scan(dayOf(y,1,1)+j,15)[0]/10)))+txt(32,171,'1 月')+txt(320,171,'12 月'),188)+'逐日曲线按 15 分钟采样，表格按 5 分钟。'+(u===7?'院落按一层北房与南墙剖面，固定观察楼层为一层。宽深比用楼距除墙高，当前 '+(H>0?fmt(d/H):'无墙'):'')+'<p><a href="sunlight.html">看原版窗户剖面实验 →</a></p>')};refresh()}
 
-const formatter=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric'})
-function lunar(n){return formatter.format(n*DAY)}
-function lunarYear(n){return Number(formatter.formatToParts(n*DAY).find(v=>v.type==='relatedYear')?.value)||calc(n).y}
+function lunar(n){return traditionLunar.from(n).text}
+function lunarYear(n){return traditionLunar.from(n).year}
 function calendar(){
 if(!u)return timeline([['秦简《日书》','按日子记录行事宜忌。','用途和后世历书有差别。'],['清代通书','《协纪辨方书》整理建除、黄黑道、宜忌等多套规则。','不同起点与取舍会影响结果。'],['现代历表','公历、农历、节气是日期信息，宜忌另加。','<a href="#date">回基础页逐步验算</a>']])
 view(dateBox()+'<div id="calpanel"></div>','<a href="#date">回到基础页看完整建除和值神轮排、天气对照实验</a>')
@@ -401,7 +431,7 @@ window.goLab=j=>{$('ld').value=iso(j);refresh()}
 window.refresh=()=>{let n=date(),{y,r,d,m,b,g,j,diff}=calc(n)
 html('calpanel','<h3>'+iso(n)+' · '+gz(r)+'日</h3>'+lunar(n)+'<p>'+j.name+'起'+branch[m]+'月 · '+builds[b]+'日 · '+gods[g]+'</p>')
 if(u===1){let list=R(dayOf(y+1,1,1)-dayOf(y,1,1)).map(i=>dayOf(y,1,1)+i)
-return out('按本公历年内的农历日期反查<select onchange="goLab(+this.value)">'+map(list,v=>'<option value="'+v+'" '+(n===v?'selected':'')+'>'+lunar(v)+'</option>')+'</select>'+note('农历由浏览器中国历生成，含闰月。节月按节气划分，朔日不一定换节月。'))}
+return out('按本公历年内的农历日期反查<select onchange="goLab(+this.value)">'+map(list,v=>'<option value="'+v+'" '+(n===v?'selected':'')+'>'+lunar(v)+'</option>')+'</select>'+note('农历采用香港天文台对照表数据，含闰月。节月按节气划分，朔日不一定换节月。'))}
 if(u===2)return out('该公历日对应的整数日号 JDN = '+(n+2440588)+'。以 2451551 甲子日为基准，差 '+diff+'，模 60 得 '+r+'。'+note('儒略日从正午开始，这里用日期对应的正午整数日号。')+tab(termList(y).filter(t=>t.i%2===0).map(t=>[t.name,iso(t.n),branch[t.m]+'月'])))
 if(u===3){let order=[5,6,7,8,4,-1,-1,9,3,-1,-1,10,2,1,0,11],k=0
 html('calpanel',$('calpanel').innerHTML+'<div id="hand"></div>'+B('顺数一步',-1)+B('重来',-2))
@@ -419,17 +449,9 @@ html('calpanel',$('calpanel').innerHTML+'金色为黄道，灰色为黑道。点
 out('<h2>黄 '+sum(h)+' 天 · 黑 '+(sum(a)-sum(h))+' 天</h2>最多 '+R(12).filter(j=>h[j]===Math.max(...h)).map(i=>i+1).join('、')+' 月，最长连续 '+long+' 天（'+iso(end-long+1)+' 至 '+iso(end)+'）。'+tab([['月','黄道天','值神','次数','建除','次数'],...R(12).map(j=>[j+1,h[j],gods[j],a[j],builds[j],f[j]])])+'与前一天建除相同的日期 '+repeat.join('、'))};refresh()}
 function birthQuery(){
 let mode=0,months=[],lastYear=null
-const cnDay=d=>d===10?'初十':d===20?'二十':d===30?'三十':['初','十','廿'][Math.floor(d/10)]+'一二三四五六七八九十'[(d-1)%10]
-function parts(n){const p=Object.fromEntries(formatter.formatToParts(n*DAY).map(t=>[t.type,t.value]))
-return [+p.relatedYear,p.month,+p.day]}
-function monthData(y){
-if(y===lastYear)return months
-months=[]
-for(let n=Math.max(minDay,dayOf(y,1,1));n<=Math.min(maxDay,dayOf(y+1,3,1));n++){
-let [yr,m,d]=parts(n);if(yr!==y)continue
-if(months.at(-1)?.name!==m)months.push({name:m,days:[]})
-months.at(-1).days.push({n,d})}
-lastYear=y;return months}
+const cnDay=traditionLunar.dayName
+function parts(n){const p=traditionLunar.from(n);return [p.year,p.label,p.day]}
+function monthData(y){if(lastYear!==y){months=traditionLunar.months(y);lastYear=y}return months}
 const option=(v,l)=>'<option value="'+v+'">'+l+'</option>'
 function populate(y,n){
 let list=monthData(y)
@@ -452,7 +474,7 @@ if(key==='year')populate(V('birthYear'))
 if(key==='month')days()
 $('ld').value=iso(V('birthDay'))}
 refresh()}
-return '<h2>查我的生辰八字</h2><div class="controls"><button id="birth0" class="on" onclick="birthChange(\'sun\')">阳历（公历）</button><button id="birth1" onclick="birthChange(\'moon\')">阴历（农历）</button></div><div id="sunFields"><label>出生日期　'+dateBox()+'</label></div><div hidden id="moonFields"><p>按农历出生年选择。闰月单列，切换年份后从首个可选月重新选择。</p><select aria-label="农历年" id="birthYear" onchange="birthChange(\'year\')">'+map(R(200),j=>option(2099-j,(2099-j)+'年 '+gz(2095-j)))+'</select> <select aria-label="农历月" id="birthMonth" onchange="birthChange(\'month\')"></select> <select aria-label="农历日" id="birthDay" onchange="birthChange(\'day\')"></select></div><small>对应公历 1901—2099 年。生日仅在当前浏览器计算。</small>'}
+return '<h2>查我的生辰八字</h2><div class="controls"><button id="birth0" class="on" onclick="birthChange(\'sun\')">阳历（公历）</button><button id="birth1" onclick="birthChange(\'moon\')">阴历（农历）</button></div><div id="sunFields"><label>出生日期　'+dateBox()+'</label></div><div hidden id="moonFields"><p>按农历出生年选择。闰月单列，切换年份后从首个可选月重新选择。</p><select aria-label="农历年" id="birthYear" onchange="birthChange(\'year\')">'+map(R(200),j=>option(2099-j,(2099-j)+'年 '+gz(2095-j)))+'</select> <select aria-label="农历月" id="birthMonth" onchange="birthChange(\'month\')"></select> <select aria-label="农历日" id="birthDay" onchange="birthChange(\'day\')"></select></div><small>对应公历 1901—2099 年。农历按香港天文台对照表，生日仅在本机计算。</small>'}
 function pillar(){
 if(u===7||u===8){
 view('起年 '+S('year0',[1901,1960,1984,2000,2020,2026],2)+range('years','枚举年数',1,74,60)+B('逐日枚举十二时辰',0)+range('pop','假设人口（百万）',1,8000,1400)+'<p id="population"></p>','只算常规北京时间、立春日换年、零点换日。相同符号不能推出相同人生。')
@@ -471,8 +493,7 @@ four.forEach(l=>{dist[stem.indexOf(l[0])>>1]++;dist[ebIndex(branch.indexOf(l[1])
 let mouse=u===4,start=mouse?v:t,target=mouse?h:k,l=0,order=[5,6,7,8,4,-1,-1,9,3,-1,-1,10,2,1,0,11]
 function paint(){html('palm2','<h3>'+(mouse?'五鼠遁 · 子时起':'五虎遁 · 寅月起')+'</h3>'+cells(order,4,a=>{let i=mod(a-(mouse?0:2),12);return a<0?'':B(stem[(start+i)%10]+branch[a],i,i===l)})+group(B('起点',0)+B('下一步',(l+1)%12)+B('到目标',target))+'已走 '+l+' 步。掌图按食指至小指四列展开，沿外缘顺时针数。')}
 window.goLab=i=>{l=i;paint()};paint()
-let lunarParts=formatter.formatToParts(n*DAY),dayNum=Number(lunarParts.find(e=>e.type==='day').value)
-out('<h3>阳历 '+iso(n)+'　'+$('bt').value+'</h3>农历 '+lunarYear(n)+' 年 '+lunarParts.find(e=>e.type==='month').value+' '+(dayNum===10?'初十':dayNum===20?'二十':dayNum===30?'三十':['初','十','廿'][Math.floor(dayNum/10)]+'一二三四五六七八九十'[(dayNum-1)%10])+' · 属'+zoo[mod(lunarYear(n)-4,12)]+'（春节界）'+note('<small>年柱　　月柱　　日柱　　时柱</small><h2 style="margin:5px 0">'+four.join('　')+'</h2>')+'农历用于换算生日，月柱依节气排定。'+note('立春年 '+gz(y)+'，春节年 '+gz(lunarYear(n)-4)+'。'+p.j.name+'起'+branch[p.m]+'月。寅月从'+stem[t%10]+'起走 '+k+' 步。')+'日柱基准 2000-01-07，所用日差 '+(dd-dayOf(2000,1,7))+'，模 60 得 '+r+'。子时从'+stem[v]+'起走 '+h+' 步。'+note('经度 '+lon+'°，经差修正 '+fmt(4*(lon-120))+' 分，均时差约 '+fmt(eq(n))+' 分。计算用时 '+iso(n+Math.floor(z/1440))+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0'))+map(elements,(x,i)=>x+dist[i]+'　')+'<p>只统计八个明字，不计藏干。</p>'+tab([['年干 / 日干','寅月','子时'],...R(5).map(i=>[stem[i]+stem[i+5],stem[(2*i+2)%10]+'寅',stem[2*i]+'子'])]))};refresh()}
+out('<h3>阳历 '+iso(n)+'　'+$('bt').value+'</h3>农历 '+lunar(n)+' · 属'+zoo[mod(lunarYear(n)-4,12)]+'（春节界）'+note('<small>年柱　　月柱　　日柱　　时柱</small><h2 style="margin:5px 0">'+four.join('　')+'</h2>')+'农历用于换算生日，月柱依节气排定。'+note('立春年 '+gz(y)+'，春节年 '+gz(lunarYear(n)-4)+'。'+p.j.name+'起'+branch[p.m]+'月。寅月从'+stem[t%10]+'起走 '+k+' 步。')+'日柱基准 2000-01-07，所用日差 '+(dd-dayOf(2000,1,7))+'，模 60 得 '+r+'。子时从'+stem[v]+'起走 '+h+' 步。'+note('经度 '+lon+'°，经差修正 '+fmt(4*(lon-120))+' 分，均时差约 '+fmt(eq(n))+' 分。计算用时 '+iso(n+Math.floor(z/1440))+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0'))+map(elements,(x,i)=>x+dist[i]+'　')+'<p>只统计八个明字，不计藏干。</p>'+tab([['年干 / 日干','寅月','子时'],...R(5).map(i=>[stem[i]+stem[i+5],stem[(2*i+2)%10]+'寅',stem[2*i]+'子'])]))};refresh()}
 
 function zodiac(){
 if(!u)return timeline([['秦简《日书》','睡虎地秦简有地支配动物的记录，部分组合和今天不同。','“盗者”段按失窃日推论，不能单独证明已普遍用来标生年。'],['东汉《论衡》','《物势》等篇可与今天的配对比较。','有对应关系不等于已知每种动物入选的理由。'],['生年属相','南北朝文献可见以动物记生年的例子。','<a href="https://www.ihchina.cn/art/detail/id/30798.html">研究史料与起源争议</a>。赛跑传说另作民俗故事读。']])
