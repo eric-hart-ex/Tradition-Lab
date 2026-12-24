@@ -76,3 +76,25 @@
 ### 经文与授权
 
 古代卦爻辞公版。电子转录源自[维基文库《周易》](https://zh.wikisource.org/wiki/周易)。本站选用 [sunhow/yijing-reader](https://github.com/sunhow/yijing-reader/blob/main/book-source.json) 的简体卦爻辞、主题和 AI 辅助白话稿，筛选字段、重新排列、增加上下卦编码，依[原授权说明](https://github.com/sunhow/yijing-reader/blob/main/SOURCES.md)按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享这些文本数据。白话供入门参考，异文与断句可对照原典。64 个现实案例为本站另写的现代类比。
+
+## [十五层联动罗盘](culture.html#wheel) 与进阶实验
+
+下载最新 ZIP 并解压，打开 index.html。基础页上方可以进入进阶区。所有新实验都内嵌在 culture.html。建议用新版 Chrome 或 Edge 打开，公农历互查依赖浏览器 Intl 的中国历支持。
+
+| 专题 | 推荐动手验证 |
+|---|---|
+| [河洛](culture.html#hetu-plus-7) | 把一和二交换，检查总和、模五余数与配对差值。 |
+| [九宫](culture.html#square-plus-5) | 点击开始穷举，检查 362880 种排列。转到高阶幻方试 6 阶。 |
+| [易学进阶](culture.html#gua-plus-2) | 手动分堆，记录三变，比较左堆模四等概率模型和硬币法。原有四栏目在基础页。 |
+| [五行](culture.html#wuxing-plus-5) | 选木并切换相生相克，点击干支反查，切换季末配土。 |
+| [住宅](culture.html#house-plus-0) | 先改楼距，再改檐长。区分窗中心直射和地面光斑。 |
+| [黄历](culture.html#date-plus-6) | 点热力图看日值神，切换规则看分歧。对照的是规则，不是出版社整本黄历。 |
+| [四柱](culture.html#pillars-plus-0) | 比较春节与立春、23 时与零时，再枚举时间范围内的实际组合。 |
+| [生肖](culture.html#animals-plus-6) | 点生肖，观察对径、三角形和配对线。盲测实验仅示范宽泛描述效应。 |
+
+### 模型与参考
+
+- 罗盘按东八区节月联动，月支对应的生肖不代表生肖年。干支日另算。方向层北在上，河洛图采用南在上，各层独立旋转仅改变显示。冬至示例见 2026-12-22。
+- 四柱的节气分界精度为日，真太阳时采用经差和近似均时差。年柱春节选项仅供比较，月柱沿用节年。人口均分是假设，不能当作实测。
+- 建筑的平行遮挡面、无限窗宽、正面剖面和简化赤纬不涵盖复杂楼群。风与地形为示意，非流体仿真。太阳几何可参照 [NOAA](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF)。磁偏角以 [WMM2025 系数](https://github.com/boxpet/pygeomag/blob/main/pygeomag/wmm/WMM_2025.COF)作 2026 年初九个城市的海平面估算，不用于导航。
+- [河洛图式](https://ylsy.hnu.edu.cn/info/1097/10158.htm) · [洪范](https://www.chinakongzi.org/kzsf/lsjd/shangshu/200711/t20071127_28547.htm) · [生肖史料](https://www.ihchina.cn/art/detail/id/30798.html) · [世界生肖举例](https://www.thepaper.cn/newsDetail_forward_5611605)。传统象征、数学关系与现实因果分开阅读。
