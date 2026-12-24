@@ -161,7 +161,7 @@ let list=terms.map((name,i)=>{
 let n=dayOf(y,1,5)+i*365.2422/24
 for(let k=0;k<5;k++)n+=(mod(285+i*15-sunLon((n-10957.5+dt/86400)/36525)+180,360)-180)/.985647
 let local=n+1/3
-return {name,i,n:Math.floor(local),edge:Math.abs(local-Math.round(local))<.015,m:(1+Math.floor(i/2))%12}})
+return {name,i,instant:local,n:Math.floor(local),edge:Math.abs(local-Math.round(local))<.015,m:(1+Math.floor(i/2))%12}})
 cache.set(y,list);return list}
 function calc(n){
 let y=new Date(n*DAY).getUTCFullYear(),all=[...termList(y-1),...termList(y),...termList(y+1)],last=all.filter(t=>t.n<=n).pop(),j=all.filter(t=>t.n<=n&&t.i%2===0).pop(),next=all.find(t=>t.n>n&&t.i%2===0)
@@ -235,7 +235,7 @@ put('out','两组相差 '+Math.abs(a-b)/2+' 个百分点');put('explain',a===b?'
 <h2 id="science">第二部分 · 怎样检验“吉日”说法？</h2><p>下面单独做一个虚构的天气实验。上方日期不参与模拟，试着让两组的晴天场次相同。</p></article>`);jump(Math.max(minDay,Math.min(maxDay,todayCN())))}
 function pillars(){
 let list=R(60).map(gz)
-page('<p>选择年、月、日、时四个条件，拼出四柱。这里练习配对规则，不对应指定生日。</p><label>年柱　'+sel('yr',list,42)+'</label><label>节月　'+sel('mo',Array.from('寅卯辰巳午未申酉戌亥子丑',x=>x+'月'),0)+'</label><label>日柱　'+sel('dy',list)+'</label><label>时辰　'+sel('hr',Array.from(branch,(x,i)=>x+'时 '+String((23+2*i)%24).padStart(2,'0')+' 时起'),6)+'</label><div id="cols" class="row"></div>','<p>年干决定寅月的起始天干，月支每走一步，月干也前进一步。日干同样决定子时起始天干。试着只改日柱，看时干是否一起变化。</p><p>节月按节气分界，例如立春起寅月。实际排盘还涉及换年、换日和时区约定，这里不核验所选年月是否存在所选日柱。</p><a href="ganzhi.html">按生日查春节分界的干支年 →</a>','四柱是四组时间符号，合计八个字。能按规则排列，不代表能据此判断个人命运。',1)
+page('<div class="proof" style="color:#154744"><b><a href="#pillars-plus-0">输入阳历或农历生日，查询自己的八字 →</a></b></div><p>选择年、月、日、时四个条件，拼出四柱。这里练习配对规则，不对应指定生日。</p><label>年柱　'+sel('yr',list,42)+'</label><label>节月　'+sel('mo',Array.from('寅卯辰巳午未申酉戌亥子丑',x=>x+'月'),0)+'</label><label>日柱　'+sel('dy',list)+'</label><label>时辰　'+sel('hr',Array.from(branch,(x,i)=>x+'时 '+String((23+2*i)%24).padStart(2,'0')+' 时起'),6)+'</label><div id="cols" class="row"></div>','<p>年干决定寅月的起始天干，月支每走一步，月干也前进一步。日干同样决定子时起始天干。试着只改日柱，看时干是否一起变化。</p><p>节月按节气分界，例如立春起寅月。实际排盘还涉及换年、换日和时区约定，这里不核验所选年月是否存在所选日柱。</p><a href="ganzhi.html">按生日查春节分界的干支年 →</a>','四柱是四组时间符号，合计八个字。能按规则排列，不代表能据此判断个人命运。',1)
 draw=()=>{let y=val('yr'),m=val('mo'),d=val('dy'),h=val('hr'),f=(y%5*2+2)%10,g=d%5*2
 let a=[gz(y),stem[(f+m)%10]+branch[(2+m)%12],gz(d),stem[(g+h)%10]+branch[h]]
 html('cols',map(a,(x,i)=>'<div class="cell" style="width:21%"><small>'+'年月日时'[i]+'柱</small>'+x[0]+'<br><span class="gold">'+x[1]+'</span></div>'))
@@ -252,7 +252,7 @@ put('out',hide?branch[i]+' 对应哪种动物？':branch[i]+zoo[i]+' · 十二�
 put('explain',gz(y-4)+' → '+gz(y+8)+'。相隔 12 年，地支相同，天干前进两位。等到 '+(y+60)+' 年，干支一起回到 '+gz(y-4)+'。')};draw()}
 let endLab=()=>{}
 function studio(section,unit=0){
-const catalog=['溯源 河图生成 天数地数 生成数 洛书拼图 河洛叠图 八卦方位 数学验证','洛书九宫 遮字口诀 和为十五 中心证明 八种变换 全排列穷举 高阶幻方 奇阶构造 计时挑战','先后天方位 卦序 蓍草三变 概率对比 一爻网络 成语出处','山坡向背 昼夜消长 洪范五行 相生 相克 生克关系 方位 四季 天干 地支 旺相休囚死 对照实验','买房采光 朝向与西晒 冬夏与屋檐 楼距与楼层 穿堂风 山体与风 地形排水 四合院 二十四山 磁偏角 说法验证','历史与历书 三历互查 纪日与月建 建除掌诀 值神与时辰 规则合参 全年统计','四柱排演 换年与节月 日柱与时柱 五虎遁 五鼠遁 太阳时与子时 五行分布 组合枚举 同八字实验','史料时间轴 生肖轮 年份与本命年 十二时辰 六十甲子 世界生肖 合冲几何 盲测实验','十五层罗盘'].map(s=>s.split(' '))
+const catalog=['溯源 河图生成 天数地数 生成数 洛书拼图 河洛叠图 八卦方位 数学验证','洛书九宫 遮字口诀 和为十五 中心证明 八种变换 全排列穷举 高阶幻方 奇阶构造 计时挑战','先后天方位 卦序 蓍草三变 概率对比 一爻网络 成语出处','山坡向背 昼夜消长 洪范五行 相生 相克 生克关系 方位 四季 天干 地支 旺相休囚死 对照实验','买房采光 朝向与西晒 冬夏与屋檐 楼距与楼层 穿堂风 山体与风 地形排水 四合院 二十四山 磁偏角 说法验证','历史与历书 三历互查 纪日与月建 建除掌诀 值神与时辰 规则合参 全年统计','生日查询 换年与节月 日柱与时柱 五虎遁 五鼠遁 太阳时与子时 五行分布 组合枚举 同八字实验','史料时间轴 生肖轮 年份与本命年 十二时辰 六十甲子 世界生肖 合冲几何 盲测实验','十五层罗盘'].map(s=>s.split(' '))
 const s=section,u=Math.min(catalog[s].length-1,Math.max(0,Math.floor(Number(unit)||0))),B=(t,a,on=false)=>btn(t,'goLab('+a+')',on),group=x=>'<div class="controls">'+x+'</div>',note=x=>'<div class="proof">'+x+'</div>',sum=a=>a.reduce((x,y)=>x+y,0),V=id=>+$(id).value,D=Math.PI/180,fmt=x=>+x.toFixed(2),S=(id,arr,k)=>'<select id="'+id+'" onchange="refresh()">'+map(arr,(x,j)=>'<option value="'+j+'" '+(k===j?'selected':'')+'>'+x+'</option>')+'</select>',range=(id,label,a,b,k,step=1)=>'<label>'+label+'　<output id="'+id+'o">'+k+'</output><input type="range" min="'+a+'" max="'+b+'" value="'+k+'" step="'+step+'" id="'+id+'" oninput="this.previousElementSibling.value=this.value;refresh()"></label>',dateBox=()=>'<input type="date" aria-label="公历日期" min="1901-01-01" max="2099-12-31" id="ld" value="'+iso(todayCN())+'" onchange="refresh()">',date=()=>Math.min(maxDay,Math.max(minDay,Number.isFinite($('ld').valueAsNumber)?$('ld').valueAsNumber/DAY:todayCN())),view=(a,b)=>html('workbench','<div class="grid"><section class="card">'+a+'</section><section class="card"><div id="result"></div>'+b+'</section></div>'),out=t=>html('result',t),chart=(x,y,n=360)=>'<svg viewBox="0 0 '+n+' '+y+'">'+x+'</svg>',txt=(x,y,t,c='#174744',f=14)=>'<text x="'+x+'" y="'+y+'" font-size="'+f+'" fill="'+c+'" text-anchor="middle" dominant-baseline="central">'+t+'</text>',path=(d,c='#26756a',w=2)=>'<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+w+'"/>',point=(j,n,r,m=180)=>[m+r*Math.sin(2*Math.PI*j/n),m-r*Math.cos(2*Math.PI*j/n)],tab=(rows)=>'<div class="scroll"><table>'+map(rows,(r,i)=>'<tr>'+map(r,v=>'<td>'+v+'</td>')+'</tr>')+'</table></div>',pick=(arr,k)=>group(map(arr,(v,i)=>B(v,i,i===k))),rand=n=>Math.floor(Math.random()*n)
 let timer;function stop(){clearInterval(timer);timer=null}endLab=stop
 function play(fn,t=800){stop();timer=setInterval(fn,t)}
@@ -417,6 +417,42 @@ for(let z=start;z<dayOf(y+1,1,1);z++){let p=calc(z),k=new Date(z*DAY).getUTCMont
 heat+='<button class="heat '+(ok?'sun':'')+'" title="'+iso(z)+' '+gods[p.g]+'" onclick="goLab('+z+')">'+iso(z).slice(-2)+'</button>'}
 html('calpanel',$('calpanel').innerHTML+'金色为黄道，灰色为黑道。点日期查看。'+heat)
 out('<h2>黄 '+sum(h)+' 天 · 黑 '+(sum(a)-sum(h))+' 天</h2>最多 '+R(12).filter(j=>h[j]===Math.max(...h)).map(i=>i+1).join('、')+' 月，最长连续 '+long+' 天（'+iso(end-long+1)+' 至 '+iso(end)+'）。'+tab([['月','黄道天','值神','次数','建除','次数'],...R(12).map(j=>[j+1,h[j],gods[j],a[j],builds[j],f[j]])])+'与前一天建除相同的日期 '+repeat.join('、'))};refresh()}
+function birthQuery(){
+let mode=0,months=[],lastYear=null
+const cnDay=d=>d===10?'初十':d===20?'二十':d===30?'三十':['初','十','廿'][Math.floor(d/10)]+'一二三四五六七八九十'[(d-1)%10]
+function parts(n){const p=Object.fromEntries(formatter.formatToParts(n*DAY).map(t=>[t.type,t.value]))
+return [+p.relatedYear,p.month,+p.day]}
+function monthData(y){
+if(y===lastYear)return months
+months=[]
+for(let n=Math.max(minDay,dayOf(y,1,1));n<=Math.min(maxDay,dayOf(y+1,3,1));n++){
+let [yr,m,d]=parts(n);if(yr!==y)continue
+if(months.at(-1)?.name!==m)months.push({name:m,days:[]})
+months.at(-1).days.push({n,d})}
+lastYear=y;return months}
+const option=(v,l)=>'<option value="'+v+'">'+l+'</option>'
+function populate(y,n){
+let list=monthData(y)
+html('birthMonth',map(list,(a,j)=>option(j,a.name)))
+let m=list.findIndex(a=>a.days.some(z=>z.n===n))
+$('birthMonth').value=Math.max(0,m);days(n)}
+function days(n){let a=months[V('birthMonth')].days
+html('birthDay',map(a,z=>option(z.n,cnDay(z.d))))
+$('birthDay').value=a.some(z=>z.n===n)?n:a[0].n}
+function sync(n){let [y]=parts(n);$('birthYear').value=y;populate(y,n)}
+window.birthChange=key=>{
+let n=$('ld').valueAsNumber/DAY
+if(key==='sun'||key==='moon'){
+if(!Number.isInteger(n)||n<minDay||n>maxDay)return refresh()
+mode=+(key==='moon');if(mode)sync(n)
+$('sunFields').hidden=!!mode;$('moonFields').hidden=!mode
+for(let j of [0,1])$('birth'+j).classList.toggle('on',j===mode)
+}else{
+if(key==='year')populate(V('birthYear'))
+if(key==='month')days()
+$('ld').value=iso(V('birthDay'))}
+refresh()}
+return '<h2>查我的生辰八字</h2><div class="controls"><button id="birth0" class="on" onclick="birthChange(\'sun\')">阳历（公历）</button><button id="birth1" onclick="birthChange(\'moon\')">阴历（农历）</button></div><div id="sunFields"><label>出生日期　'+dateBox()+'</label></div><div hidden id="moonFields"><p>按农历出生年选择。闰月单列，切换年份后从首个可选月重新选择。</p><select aria-label="农历年" id="birthYear" onchange="birthChange(\'year\')">'+map(R(200),j=>option(2099-j,(2099-j)+'年 '+gz(2095-j)))+'</select> <select aria-label="农历月" id="birthMonth" onchange="birthChange(\'month\')"></select> <select aria-label="农历日" id="birthDay" onchange="birthChange(\'day\')"></select></div><small>对应公历 1901—2099 年。生日仅在当前浏览器计算。</small>'}
 function pillar(){
 if(u===7||u===8){
 view('起年 '+S('year0',[1901,1960,1984,2000,2020,2026],2)+range('years','枚举年数',1,74,60)+B('逐日枚举十二时辰',0)+range('pop','假设人口（百万）',1,8000,1400)+'<p id="population"></p>','只算常规北京时间、立春日换年、零点换日。相同符号不能推出相同人生。')
@@ -424,14 +460,19 @@ window.refresh=()=>put('population','按理论上限均分，平均 '+fmt(V('pop
 window.goLab=()=>{let y=[1901,1960,1984,2000,2020,2026][V('year0')],set=new Set(),a=dayOf(y,1,1),z=dayOf(y+V('years'),1,1)
 for(let n=a;n<z;n++){let p=calc(n),yr=mod(p.y-4-(n<termList(p.y)[2].n),60);for(let l=0;l<12;l++)set.add(((yr*12+p.m)*60+p.r)*12+l)}
 out('年干确定月干，日干确定时干。60 × 12 × 60 × 12 = 518,400 是组合上限。'+note(iso(a)+' 至 '+iso(z-1)+'，共 '+(z-a)*12+' 个时辰样本，实际出现 '+set.size+' 种，重复样本 '+((z-a)*12-set.size)+'。'))};refresh();return goLab()}
-view(dateBox()+'<label>中国标准时间 <input id="bt" type="time" value="12:00" onchange="refresh()"></label>'+city()+'<label>换年 '+S('yb',['立春','春节'],0)+'</label>时刻 '+S('solarTime',['标准时','真太阳时'],u===5?1:0)+'　换日 '+S('db',['00:00','23:00'],0)+'<div id="palm2"></div>','精度说明：立春与月界按北京时间交节日整天处理，春节仅切换年柱，月干仍按立春节年。真太阳时修正只用于日、时柱。<a href="#pillars">手动配柱</a>')
-window.refresh=()=>{let n=date(),p=calc(n),time=$('bt').valueAsNumber/60000;if(!Number.isFinite(time))return out('请填入时间')
-let lon=cities[V('cityPick')][2],cor=4*(lon-120)+eq(n),z=Math.round(time+V('solarTime')*cor),m=mod(z,1440),h=Math.floor((m+60)/120)%12,dd=n+Math.floor(z/1440)+ +(V('db')&&m>=1380),r=calc(dd).r,y=p.y-(n<termList(p.y)[2].n)-4,yr=V('yb')?lunarYear(n)-4:y,t=mod(y,5)*2+2,v=r%5*2,k=mod(p.m-2,12),four=[gz(yr),stem[(t+k)%10]+branch[p.m],gz(r),stem[(v+h)%10]+branch[h]],dist=R(5).fill(0)
+view(birthQuery()+'<label>出生时间（北京时间，默认中午，请修改） <input id="bt" type="time" value="12:00" onchange="refresh()"></label>'+'出生地（真太阳时适用） '+city()+'<label>节月分界 '+S('boundary',['估算交节时刻','交节日零点'],0)+'</label><label>换年 '+S('yb',['立春','春节'],0)+'</label>时刻 '+S('solarTime',['标准时','真太阳时'],u===5?1:0)+'　换日 '+S('db',['00:00','23:00'],0)+'<div class="controls"><button class="primary" onclick="refresh();document.getElementById(\'result\').scrollIntoView()">查询八字</button></div><div id="palm2"></div>','节气为近似计算，交节前后请核对历表。春节仅切换年柱，月干仍按立春节年。真太阳时修正只用于日、时柱。<a href="#pillars">手动配柱</a>')
+window.refresh=()=>{let n=$('ld').valueAsNumber/DAY,time=$('bt').valueAsNumber/60000;html('palm2','')
+if(!Number.isInteger(n)||n<minDay||n>maxDay)return out('请先填入 1901 至 2099 年之间的有效日期。')
+if(!Number.isFinite(time))return out('请填入出生时间。')
+let p=calc(n),instant=n+time/1440,cut=V('boundary')?n+1:instant
+if(!V('boundary')&&instant<p.j.instant){p.j=calc(n-1).j;p.m=p.j.m}
+let lon=cities[V('cityPick')][2],cor=4*(lon-120)+eq(n),z=Math.round(time+V('solarTime')*cor),m=mod(z,1440),h=Math.floor((m+60)/120)%12,dd=n+Math.floor(z/1440)+ +(V('db')&&m>=1380),r=calc(dd).r,y=p.y-(cut<termList(p.y)[2].instant)-4,yr=V('yb')?lunarYear(n)-4:y,t=mod(y,5)*2+2,v=r%5*2,k=mod(p.m-2,12),four=[gz(yr),stem[(t+k)%10]+branch[p.m],gz(r),stem[(v+h)%10]+branch[h]],dist=R(5).fill(0)
 four.forEach(l=>{dist[stem.indexOf(l[0])>>1]++;dist[ebIndex(branch.indexOf(l[1]))]++})
 let mouse=u===4,start=mouse?v:t,target=mouse?h:k,l=0,order=[5,6,7,8,4,-1,-1,9,3,-1,-1,10,2,1,0,11]
 function paint(){html('palm2','<h3>'+(mouse?'五鼠遁 · 子时起':'五虎遁 · 寅月起')+'</h3>'+cells(order,4,a=>{let i=mod(a-(mouse?0:2),12);return a<0?'':B(stem[(start+i)%10]+branch[a],i,i===l)})+group(B('起点',0)+B('下一步',(l+1)%12)+B('到目标',target))+'已走 '+l+' 步。掌图按食指至小指四列展开，沿外缘顺时针数。')}
 window.goLab=i=>{l=i;paint()};paint()
-out('<h2>'+four.join('　')+'</h2>年、月、日、时各配一干一支。'+note('立春年 '+gz(y)+'，春节年 '+gz(lunarYear(n)-4)+'。'+p.j.name+'起'+branch[p.m]+'月。寅月从'+stem[t%10]+'起走 '+k+' 步。')+'日柱基准 2000-01-07，所用日差 '+(dd-dayOf(2000,1,7))+'，模 60 得 '+r+'。子时从'+stem[v]+'起走 '+h+' 步。'+note('经度 '+lon+'°，经差修正 '+fmt(4*(lon-120))+' 分，均时差约 '+fmt(eq(n))+' 分。计算用时 '+iso(n+Math.floor(z/1440))+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0'))+map(elements,(x,i)=>x+dist[i]+'　')+'<p>只统计八个明字，不计藏干。</p>'+tab([['年干 / 日干','寅月','子时'],...R(5).map(i=>[stem[i]+stem[i+5],stem[(2*i+2)%10]+'寅',stem[2*i]+'子'])]))};refresh()}
+let lunarParts=formatter.formatToParts(n*DAY),dayNum=Number(lunarParts.find(e=>e.type==='day').value)
+out('<h3>阳历 '+iso(n)+'　'+$('bt').value+'</h3>农历 '+lunarYear(n)+' 年 '+lunarParts.find(e=>e.type==='month').value+' '+(dayNum===10?'初十':dayNum===20?'二十':dayNum===30?'三十':['初','十','廿'][Math.floor(dayNum/10)]+'一二三四五六七八九十'[(dayNum-1)%10])+' · 属'+zoo[mod(lunarYear(n)-4,12)]+'（春节界）'+note('<small>年柱　　月柱　　日柱　　时柱</small><h2 style="margin:5px 0">'+four.join('　')+'</h2>')+'农历用于换算生日，月柱依节气排定。'+note('立春年 '+gz(y)+'，春节年 '+gz(lunarYear(n)-4)+'。'+p.j.name+'起'+branch[p.m]+'月。寅月从'+stem[t%10]+'起走 '+k+' 步。')+'日柱基准 2000-01-07，所用日差 '+(dd-dayOf(2000,1,7))+'，模 60 得 '+r+'。子时从'+stem[v]+'起走 '+h+' 步。'+note('经度 '+lon+'°，经差修正 '+fmt(4*(lon-120))+' 分，均时差约 '+fmt(eq(n))+' 分。计算用时 '+iso(n+Math.floor(z/1440))+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0'))+map(elements,(x,i)=>x+dist[i]+'　')+'<p>只统计八个明字，不计藏干。</p>'+tab([['年干 / 日干','寅月','子时'],...R(5).map(i=>[stem[i]+stem[i+5],stem[(2*i+2)%10]+'寅',stem[2*i]+'子'])]))};refresh()}
 
 function zodiac(){
 if(!u)return timeline([['秦简《日书》','睡虎地秦简有地支配动物的记录，部分组合和今天不同。','“盗者”段按失窃日推论，不能单独证明已普遍用来标生年。'],['东汉《论衡》','《物势》等篇可与今天的配对比较。','有对应关系不等于已知每种动物入选的理由。'],['生年属相','南北朝文献可见以动物记生年的例子。','<a href="https://www.ihchina.cn/art/detail/id/30798.html">研究史料与起源争议</a>。赛跑传说另作民俗故事读。']])
