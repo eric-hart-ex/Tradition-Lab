@@ -39,7 +39,7 @@ let args=controls.map(x=>+$(x[1]).value),[lat,t,f,l,w,g,b]=args,dir=['北','东�
 if(!Number.isFinite(d)||d<0||d>364)return
 $('term').value=dates.includes(d)?iso(d):''
 controls.forEach((v,i)=>{$(v[1]+'V').textContent=[Math.abs(lat)+'° '+(lat<0?'S':lat>0?'N':'赤道'),String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),dir+' '+f+'°'][i]||args[i].toFixed(2)+' m'})
-let {a,z,why,depth,start,len,m,lo,hi}=sun(d,...args)
+args[1]=t/60;let {a,z,why,depth,start,len,m,lo,hi}=sun(d,...args)
 $('alt').textContent=a.toFixed(1)+'°';$('az').textContent=a>89.999?'天顶':z.toFixed(1)+'°';$('depth').textContent=depth.toFixed(2)+' m'
 $('reason').textContent=why||('地面亮带 '+len.toFixed(2)+' 米。'+(start===6?'光线落在后墙，未落到地板。':'距窗 '+start.toFixed(2)+' 至 '+depth.toFixed(2)+' 米。'))
 $('comparison').innerHTML=seasons.map(i=>{let s=sun(dates[i],...args);return '<tr><td>'+names[i]+'</td><td>'+s.a.toFixed(1)+'°</td><td>'+s.depth.toFixed(2)+' m</td><td>'+s.len.toFixed(2)+' m</td></tr>'}).join('')
