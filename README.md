@@ -63,3 +63,16 @@
 - 宜忌只作建除查表示例，没有叠加完整神煞、制化规则，不能据此预测结果。相邻日练习可分别核对四项答案。
 
 参阅[建除与黄道](https://lhttjdr.github.io/calendar/docs/folk/jianchu)、[民俗建除简表](https://localpapa.com/kb/almanac/jianchu/)。
+
+## [03 · 八卦与六十四卦](culture.html#gua)
+
+下载 culture.html 单文件可离线学习。所有卦象从下往上数，最下方是初爻，阳为 1，阴为 0。编码从高位写起，初爻在最右边。
+
+1. 卦爻精读。点「乾卦 · 看九五」，再点上九横线，卦象保持不变。点九五旁的「动」对照火天大有，清空后点上九旁的「动」对照泽天夬。「翻」直接改本卦并清空动爻。点关联卦可继续阅读。乾用九与坤用六另列。
+2. 阴阳演化。自动演示 2 → 4 → 8，红色标出新增的爻。任选上下卦，点合成图进入精读。
+3. 十二消息卦。选 2026 年 2 月 3 日、4 日，观察从临到泰。这里按第 06 页的节月算法配卦，传统月份象征不等于气温或日照观测。
+4. 铜钱与概率。逐次模拟六次，老阴、老阳为动爻。可带入精读。单独的频率实验每次统计一万组三枚硬币，不改六次记录。模拟用于学习概率，不用于预测。
+
+### 经文与授权
+
+古代卦爻辞公版。电子转录源自[维基文库《周易》](https://zh.wikisource.org/wiki/周易)。本站选用 [sunhow/yijing-reader](https://github.com/sunhow/yijing-reader/blob/main/book-source.json) 的简体卦爻辞、主题和 AI 辅助白话稿，筛选字段、重新排列、增加上下卦编码，依[原授权说明](https://github.com/sunhow/yijing-reader/blob/main/SOURCES.md)按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享这些文本数据。白话供入门参考，异文与断句可对照原典。64 个现实案例为本站另写的现代类比。
