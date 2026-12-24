@@ -9,7 +9,7 @@
 #yi .money{display:flex;gap:14px;justify-content:center;margin:16px auto}#yi .money b{display:grid;place-items:center;width:60px;height:60px;background:#edbf6c;color:#67411b;border:5px double #956424;border-radius:50%;font-size:21px}#yi .roll{border-bottom:1px solid #ffffff36;padding:7px}#yi .dark button small{color:inherit}#yi .board button{font-size:16px}
 @keyframes grow{from{opacity:.3;transform:translateY(-8px)}}
 @media(max-width:850px){#yi .grid{grid-template-columns:1fr}#yi .board button{font-size:12px}#yi .gen{gap:2px}#yi .gen>*{font-size:14px}#yi .ys{grid-template-columns:repeat(2,1fr)}#yi .controls button{padding:7px}#yi .yrow button{padding:7px 9px}}
-</style><main><header><a href="index.html"><strong>传统科学实验室</strong></a><nav><a href="ganzhi.html">六十甲子</a><a href="sunlight.html">住宅日照</a></nav></header>
+</style><style>#deep .subnav,.moreLab{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}.subnav a,.moreLab a{padding:7px 12px;border:1px solid #ccc9b9;background:#fffdf6;border-radius:8px}.subnav a.active,.moreLab a:first-child{background:#164745;color:white}#deep .cells{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;text-align:center;margin:15px auto;max-width:480px}#deep .cells>div{background:#ede8d9;padding:5px 0;border-radius:6px;min-width:0}#deep .cells button{width:100%;padding:7px 0}#deep .cells input{width:100%}#deep .scroll{overflow:auto}#deep table{width:100%;border-collapse:collapse;text-align:center}#deep td{padding:7px 2px;border-bottom:1px solid #dcd9cb}#deep .minis{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#deep .minis button{padding:6px 0}#deep .heat{font-size:11px;padding:3px;background:#d9dedb}#deep .heat.sun{background:#ffd287;color:#193e37}#deep progress{display:block;width:100%;margin-top:16px}#deep .controls{margin:10px 0}#deep .card{overflow-wrap:anywhere}#disk svg{width:100%;display:block}#deep .grid{grid-template-columns:1fr 1fr}#deep .wide{grid-template-columns:1.55fr 1fr}@media(max-width:850px){#deep .grid{grid-template-columns:1fr}#deep .minis{grid-template-columns:repeat(3,1fr)}} </style><main><header><a href="index.html"><strong>传统科学实验室</strong></a><nav><a href="ganzhi.html">六十甲子</a><a href="sunlight.html">住宅日照</a></nav></header>
 <style>
 #tabs,.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#tabs a,.tiles a{padding:10px;border:1px solid #d5d2c4;border-radius:10px;text-align:center;background:#fffcf5}
 #tabs a.active,.tiles a:hover{color:white;background:#154947}.dark button,.dark select,.dark input:not([type=range]){color:#143e3d}.dark button.on,.dark button:hover{background:#b24428;color:white}
@@ -250,11 +250,231 @@ draw=()=>{html('z',map(branch,(x,j)=>btn(x+(hide?'？':zoo[j]),'act('+j+')',j===
 let y=base+i;put('yrnote','按当年春节起算　'+y+' 年与 '+(y+12)+' 年')
 put('out',hide?branch[i]+' 对应哪种动物？':branch[i]+zoo[i]+' · 十二年一轮')
 put('explain',gz(y-4)+' → '+gz(y+8)+'。相隔 12 年，地支相同，天干前进两位。等到 '+(y+60)+' 年，干支一起回到 '+gz(y-4)+'。')};draw()}
-function route(){yiStop();
-idx=Math.max(0,ids.indexOf(location.hash.slice(1)))
+let endLab=()=>{}
+function studio(section,unit=0){
+const catalog=['溯源 河图生成 天数地数 生成数 洛书拼图 河洛叠图 八卦方位 数学验证','洛书九宫 遮字口诀 和为十五 中心证明 八种变换 全排列穷举 高阶幻方 奇阶构造 计时挑战','先后天方位 卦序 蓍草三变 概率对比 一爻网络 成语出处','山坡向背 昼夜消长 洪范五行 相生 相克 生克关系 方位 四季 天干 地支 旺相休囚死 对照实验','买房采光 朝向与西晒 冬夏与屋檐 楼距与楼层 穿堂风 山体与风 地形排水 四合院 二十四山 磁偏角 说法验证','历史与历书 三历互查 纪日与月建 建除掌诀 值神与时辰 规则合参 全年统计','四柱排演 换年与节月 日柱与时柱 五虎遁 五鼠遁 太阳时与子时 五行分布 组合枚举 同八字实验','史料时间轴 生肖轮 年份与本命年 十二时辰 六十甲子 世界生肖 合冲几何 盲测实验','十五层罗盘'].map(s=>s.split(' '))
+const s=section,u=Math.min(catalog[s].length-1,Math.max(0,Math.floor(Number(unit)||0))),B=(t,a,on=false)=>btn(t,'goLab('+a+')',on),group=x=>'<div class="controls">'+x+'</div>',note=x=>'<div class="proof">'+x+'</div>',sum=a=>a.reduce((x,y)=>x+y,0),V=id=>+$(id).value,D=Math.PI/180,fmt=x=>+x.toFixed(2),S=(id,arr,k)=>'<select id="'+id+'" onchange="refresh()">'+map(arr,(x,j)=>'<option value="'+j+'" '+(k===j?'selected':'')+'>'+x+'</option>')+'</select>',range=(id,label,a,b,k,step=1)=>'<label>'+label+'　<output id="'+id+'o">'+k+'</output><input type="range" min="'+a+'" max="'+b+'" value="'+k+'" step="'+step+'" id="'+id+'" oninput="this.previousElementSibling.value=this.value;refresh()"></label>',dateBox=()=>'<input type="date" aria-label="公历日期" min="1901-01-01" max="2099-12-31" id="ld" value="'+iso(todayCN())+'" onchange="refresh()">',date=()=>Math.min(maxDay,Math.max(minDay,Number.isFinite($('ld').valueAsNumber)?$('ld').valueAsNumber/DAY:todayCN())),view=(a,b)=>html('workbench','<div class="grid"><section class="card">'+a+'</section><section class="card"><div id="result"></div>'+b+'</section></div>'),out=t=>html('result',t),chart=(x,y,n=360)=>'<svg viewBox="0 0 '+n+' '+y+'">'+x+'</svg>',txt=(x,y,t,c='#174744',f=14)=>'<text x="'+x+'" y="'+y+'" font-size="'+f+'" fill="'+c+'" text-anchor="middle" dominant-baseline="central">'+t+'</text>',path=(d,c='#26756a',w=2)=>'<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+w+'"/>',point=(j,n,r,m=180)=>[m+r*Math.sin(2*Math.PI*j/n),m-r*Math.cos(2*Math.PI*j/n)],tab=(rows)=>'<div class="scroll"><table>'+map(rows,(r,i)=>'<tr>'+map(r,v=>'<td>'+v+'</td>')+'</tr>')+'</table></div>',pick=(arr,k)=>group(map(arr,(v,i)=>B(v,i,i===k))),rand=n=>Math.floor(Math.random()*n)
+let timer;function stop(){clearInterval(timer);timer=null}endLab=stop
+function play(fn,t=800){stop();timer=setInterval(fn,t)}
+window.refresh=()=>{};window.goLab=()=>{}
+const makeNav=j=>'#'+(s===8?'wheel':ids[s]+'-plus-'+j)
+html('lab','<article id="deep"><div class="row"><h2>'+(titles[s]||'传统文化联动罗盘')+'</h2><a href="#'+(ids[s]||ids[0])+'">← 回到基础实验</a></div><div class="subnav">'+map(catalog[s],(v,i)=>'<a class="'+(u===i?'active':'')+'" href="'+makeNav(i)+'">'+v+'</a>')+'</div><div id="workbench"></div></article>')
+const elements='木火土金水',ep='东南中西北',es=['春','夏','四季末','秋','冬'],eb=['寅卯','巳午','辰戌丑未','申酉','亥子'],ec='青赤黄白黑',pre='坤震离兑乾巽坎艮',post='坎艮震巽离坤兑乾',dirs='北 东北 东 东南 南 西南 西 西北'.split(' '),mount='子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬',ebIndex=i=>eb.findIndex(v=>v.includes(branch[i])),msgs='复临泰壮夬乾姤遯否观剥坤'.split('').map(v=>v==='壮'?'大壮':v)
+function timeline(data){view('<h3>按时间选读</h3>'+group(map(data,(v,i)=>B(v[0],i))),'<small>追问材料成书时间、使用场景和能证明的最小结论。</small>');window.goLab=i=>out('<h2>'+data[i][0]+'</h2>'+data[i][1]+note(data[i][2]));goLab(0)}
+function compass(){
+view('图层 '+S('mode',['先天','后天','双层对照'],2)+'　方向 '+S('direction',dirs,4)+'<div id="ros"></div>', '<p>采用传统上南、左东。先天强调成对相对，后天以方位与时序配卦。这里按同一方位叠读，不把两图说成唯一推导关系。先天乾天居南、坤地居北，表示天地相对；后天南方配火为离，北方配水为坎。</p>')
+window.refresh=()=>{let m=V('mode'),k=V('direction')
+html('ros',chart(map(dirs,(v,i)=>txt(...point(i+4,8,157),v)+map([pre,post],(a,j)=>m!==2&&j!==m?'':txt(...point(i+4,8,j?87:125),a[i],i===k?'#bc4126':'#17544c',20)))+txt(180,180,'中 5'),360))
+out('<h2>'+dirs[k]+' · 先天'+pre[k]+' / 后天'+post[k]+'</h2>外圈先天，内圈后天。此方位的洛书数为 '+[1,8,3,4,9,2,7,6][k]+'。'+note('看对面 '+dirs[(k+4)%8]+'，先天为'+pre[(k+4)%8]+'，后天为'+post[(k+4)%8]+'。'))};refresh()}
+
+function magic(n,trace=[]){
+let N=n*n,a=Array(N).fill(0)
+if(n%2){let i=0,j=n>>1;for(let v=1;v<=N;v++){a[i*n+j]=v;let r=mod(i-1,n),c=(j+1)%n,blocked=a[r*n+c]!==0;trace.push([i*n+j,blocked]);if(blocked)i=(i+1)%n;else{i=r;j=c}}}
+else if(n%4===0)a=a.map((_,k)=>{let i=Math.floor(k/n)%4,j=k%n%4;return i===j||i+j===3?N-k:k+1})
+else{let h=n/2,b=magic(h),k=(h-1)/2;for(let i=0;i<n;i++)for(let j=0;j<n;j++)a[i*n+j]=b[i%h*h+j%h]+[0,2,3,1][2*+(i>=h)+ +(j>=h)]*h*h
+for(let i=0;i<h;i++)for(let j=0;j<n;j++)if((j<k&&!(i===k&&j===0))||(i===k&&j===k)||j>=n-k+1){let l=i*n+j,r=l+h*n;[a[l],a[r]]=[a[r],a[l]]}}
+return a}
+function sums(a,n=3){let r=R(n);return [...r.map(i=>sum(a.slice(n*i,n*i+n))),...r.map(i=>sum(r.map(j=>a[i+n*j]))),sum(r.map(i=>a[i*n+i])),sum(r.map(i=>a[(n-1)*(i+1)]))]}
+function cells(a,n,f=x=>x){return '<div class="cells" style="--n:'+n+'">'+map(a,(x,i)=>'<div>'+f(x,i)+'</div>')+'</div>'}
+function puzzle(he=false){
+let a=he?[1,6,2,7,3,8,4,9,5,10]:luo.slice(),k=-1,hidden=false,drag=-1,ori=a.slice()
+view('<div id="game"></div>'+group(B('打乱',21)+B('还原',22)+(he?'':B('旋转',23)+B('镜像',24)+B('遮字 / 显示',25)))+'拖动数字，或依次点两个位置互换。',he?'把每对数分别除以 5。配对正确时，两个余数相同，奇偶相反。':'戴九履一，左三右七，二四为肩，六八为足，五居中。请按图上左上 4、右上 2 记忆。')
+function paint(){
+html('game',cells(a,he?2:3,(v,i)=>'<button class="'+(k===i?'on':'')+'" draggable="true" ondragstart="goLab(30,'+i+')" ondragover="event.preventDefault()" ondrop="event.preventDefault();goLab(31,'+i+')" onclick="goLab('+i+')">'+(hidden&&i!==k?'？':v)+'</button>'))
+let z=sums(a)
+out(he?tab([['对','差','模 5','奇偶'],...R(5).map(i=>{let l=a[i*2],r=a[2*i+1];return [l+'、'+r,Math.abs(l-r),l%5+' / '+r%5,l%2===r%2?'同':'异']})])+note('任意排列总和仍为 55。差五的配对可能被破坏。'):hidden?'回忆位置，点格子揭开一个数，再点同一格盖上。':'<h2>'+z.filter(v=>v===15).length+' / 8 条线达标</h2>行 '+z.slice(0,3).join('、')+'　列 '+z.slice(3,6).join('、')+'　对角 '+z.slice(6).join('、')+note('中心 '+a[4]+'，四条穿心线共 '+(45+3*a[4])+'。要等于 60，中心必须是 5；单有 5 还不够。'))}
+window.goLab=(j,v)=>{if(j===30){drag=v;return}if(j===31){if(drag<0)return;k=drag;j=v;drag=-1}
+if(j<20){if(k<0){k=j;paint();return}if(!hidden)[a[j],a[k]]=[a[k],a[j]]}
+if(j===21)for(let i=a.length-1;i;i--){let r=rand(i+1);[a[i],a[r]]=[a[r],a[i]]}
+if(j===22){a=ori.slice();hidden=false}
+if(j===23||j===24){a=(j===23?[6,3,0,7,4,1,8,5,2]:[2,1,0,5,4,3,8,7,6]).map(i=>a[i]);$('game').animate([{transform:j===23?'rotate(-90deg)':'scaleX(-1)'},{transform:'none'}],350)}
+if(j===25)hidden=!hidden;k=-1;paint()};hidden=!he&&s===1&&u===1;paint()}
+function het(){
+if(!u)return timeline([['先秦典籍中的图名','《尚书·顾命》列举陈设时提及河图。《系辞》有河出图、洛出书的表述。','能见图名，不能据此还原十数黑白点阵。'],['神话与注解','龙马负图、神龟负书把符号起源讲成故事。','故事的流传和事件的发生是两种问题。'],['宋代图式','刘牧、朱熹等人的图数传统中，九数图与十数图的名称曾有差别。此处用河十洛九。','<a href="https://ylsy.hnu.edu.cn/info/1097/10158.htm">岳麓书院 · 朱子对周易图像的改造</a>']])
+if(u===4||u===7)return puzzle(u===7)
+if(u===6)return compass()
+let k=u===1?1:5,w=0,mode=0
+view('<div id="hd"></div><div id="hc"></div>',note('河图 1 至 10 总和 55，洛书 1 至 9 总和 45。把 1 至 9 各算两次，再加 10，刚好是 100。移动数字不改变总和。'))
+window.goLab=j=>{stop();if(j===10){k=1;play(()=>{k++;paint();if(k===5)stop()})}else if(u===1)k=j;else if(u===3)w=j;else mode=j;paint()}
+function paint(){
+let body='',loc=[[180,280],[180,80],[80,180],[280,180],[180,180]]
+for(let n=1;n<=10;n++){if((n-1)%5>=k)continue;let [x,y]=loc[(n-1)%5],a=n<=5?0:1;y+=a?17:-17
+body+='<g opacity="'+(u===2&&mode&&n%2!==mode%2||u===3&&(n-1)%5!==w?.23:1)+'">'+txt(x,y-14,n,'#aa4125',12)+map(R(n),i=>'<circle cx="'+(x+(i-(n-1)/2)*8.6)+'" cy="'+y+'" r="3.6" stroke="#154944" fill="'+(n%2?'white':'#154944')+'"/>')+'</g>'}
+html('hd',chart('<g opacity="'+(u===5?[1,0,.4][mode]:1)+'">'+body+'</g>'+map(['北','南','东','西'],(t,i)=>txt(...[[180,344],[180,16],[13,180],[347,180]][i],t))+(u===5&&mode?map(luo,(x,i)=>txt(80+i%3*100,80+Math.floor(i/3)*100,x,'#a33d26',26)):''),360))
+html('hc',u===1?group(map([1,2,3,4,5],x=>B(x+'组',x,x===k))+B('自动生成',10)):pick(u===2?['全部','奇数','偶数']:u===3?'水火木金土':['河图','洛书','叠加'],u===3?w:mode))
+let j=u===3?w:k-1
+out('<h2>'+['北水','南火','东木','西金','中土'][j]+' · '+(j+1)+' 与 '+(j+6)+'</h2>上南下北。空心为奇数，实心为偶数。每组上排生数、下排成数。'+note(u===2?'天数 1+3+5+7+9=25。地数各比对应奇数多 1，合计 30。奇配阳、偶配阴是传统约定，算术只能验证奇偶性。':u===5?'叠图只对齐方位。洛书四角还有数字，河图在每个方位放一对数。':'生数 1—5 分别加 5 得 6—10。相差 5 是这种配对的结果，试试数学验证里交换两个数。')+'当前点数 '+(u===5&&mode===1?'洛书数字合计 45':k*(k+6)))}paint()}
+function squares(){
+if([0,1,3,4].includes(u)){puzzle();if(u===4){let a=luo.slice(),all=[];for(let i=0;i<4;i++){all.push(a,[2,1,0,5,4,3,8,7,6].map(j=>a[j]));a=[6,3,0,7,4,1,8,5,2].map(j=>a[j])}
+$('workbench').insertAdjacentHTML('beforeend','<section class="card"><h3>四次朝向与各自的镜像</h3><div class="minis">'+map(all,(b,i)=>'<div>'+Math.floor(i/2)*90+'°'+(i%2?' 镜像':'')+cells(b,3)+'</div>')+'</div></section>')}return}
+if(u===2){let j=1;view(cells(luo,3)+B('下一步',1),'');window.goLab=()=>{j=j%4+1;refresh()};window.refresh=()=>out(['1 至 9 合计 45。','三行和相同，故每行 45 ÷ 3 = 15。','穿中心四条线共 60，每个外围数只算一次。','中心多算三次，所以 (60 − 45) ÷ 3 = 5。'].slice(0,j).join('<hr>'));return refresh()}
+if(u===5){
+view('<h2>9! = 362,880</h2>'+B('开始穷举 / 重跑',0)+'<progress id="progress" max="362880" value="0"></progress><p id="pc"></p>','以字典序逐个检查，不按对称性跳过。对比八张图，旋转或镜像后归为一类。')
+window.goLab=()=>{let a=R(9).map(i=>i+1),count=0,found=[]
+play(()=>{for(let l=0;l<4032;l++){count++;if(sums(a).every(x=>x===15))found.push(a.slice())
+let i=7;while(i>=0&&a[i]>=a[i+1])i--;if(i<0){stop();break}let j=8;while(a[j]<=a[i])j--;[a[i],a[j]]=[a[j],a[i]];a.splice(i+1,9,...a.slice(i+1).reverse())}
+$('progress').value=count;put('pc',count+' 种已检，命中 '+found.length);out('<div class="minis">'+map(found,f=>cells(f,3))+'</div>')},12)};return}
+if(u===8){let start,answer,holes
+view('<div id="puz"></div>'+group(B('换题',0)+B('交卷',1)+B('看答案',2))+'<p id="clock"></p>','填入 1 至 9，各用一次，八条线均为 15。')
+window.goLab=j=>{if(!j){answer=luo.slice();for(let n=rand(4);n--; )answer=[6,3,0,7,4,1,8,5,2].map(i=>answer[i]);if(rand(2))answer=[2,1,0,5,4,3,8,7,6].map(i=>answer[i])
+holes=new Set();while(holes.size<5)holes.add(rand(9));html('puz',cells(answer,3,(v,i)=>holes.has(i)?'<input aria-label="格'+i+'" id="p'+i+'" type="number" min="1" max="9">':v));start=Date.now();out('');put('clock','开始计时');play(()=>put('clock',Math.floor((Date.now()-start)/1000)+' 秒'),500)}
+else{let a=answer.map((v,i)=>holes.has(i)?V('p'+i):v),ok=sums(a).every(n=>n===15)&&new Set(a).size===9&&a.every(v=>Number.isInteger(v)&&v>=1&&v<=9);if(ok||j===2)stop();out(j===2?cells(answer,3):ok?'满分 100 · 用时 '+fmt((Date.now()-start)/1000)+' 秒':'与参考解相符 '+[...holes].filter(i=>a[i]===answer[i]).length+' / 5。检查重复数字和对角线。')}};return goLab(0)}
+let k=1
+view('阶数 '+S('order',u===7?[3,5,7,9]:[3,4,5,6,7,8,9],0)+'<div id="big"></div>'+(u===7?group(B('重来',0)+B('单步',1)+B('播放',2)+B('暂停',3)):''),'')
+function paint(){let n=+(u===7?[3,5,7,9]:[3,4,5,6,7,8,9])[V('order')],h=[],a=magic(n,h),m=n*(n*n+1)/2
+html('big',cells(a,n,v=>u===7&&v>k?'':v))
+out('<h2>'+n+' 阶 · 目标 '+m+'</h2>M = n(n²+1)/2'+note(u===7?'从首行中间放 1，右上走，出界绕回。目标被占就从原位向下。已放 '+k+'，'+(k===n*n?'完成':h[k-1][1]?'下一步向下':'下一步右上'):n%2?'奇数阶用右上斜行法。':n%4?'单偶阶用四个奇阶子方阵再交换部分列。':'双偶阶在每个 4×4 块的对角线上换成互补数。')+(u===7&&k<n*n?'':'全部行、列、两对角线之和<br>'+sums(a,n).join(' · ')))
+if(k>=n*n)stop()}
+window.refresh=()=>{stop();k=1;paint()};window.goLab=j=>{stop();let max=(3+2*V('order'))**2;if(j===0)k=1;if(j===1)k=Math.min(k+1,max);if(j===2){if(k===max)k=1;play(()=>{k++;paint()},380)}paint()};paint()}
+
+function extra(){
+if(!u)return compass()
+if(u===5)return timeline([['潜龙勿用','《乾》初九。以龙潜伏比喻尚未到施展之时。','什么条件出现时再试？'],['飞龙在天','《乾》九五。龙在天上，传统解释为得位而施展。','爻位和爻性怎样配合？'],['否极泰来','后世成语，借否与泰表达闭塞转向通达。','它不是两卦中的原句，也不能保证处境自然好转。'],['自强不息','《乾》大象，以天行健勉励君子。','大象传与卦辞、爻辞应分开读。']])
+if(u===1||u===4){
+view('按通行卦序 '+S('hex',yidata.map(r=>r[0]+' '+r[1]),0)+'<div id="net"></div>','上半部为上卦，最低位为初爻。')
+window.goLab=j=>{$('hex').value=j;refresh()}
+window.refresh=()=>{let k=V('hex'),r=yidata[k],x=r[2],f=v=>yidata.findIndex(o=>o[2]===v),rev=parseInt(x.toString(2).padStart(6,'0').split('').reverse().join(''),2)
+html('net',chart(map(R(6),i=>{let [a,b]=point(i,6,127);return path('M180 180L'+a+' '+b)+txt(a,b,yidata[f(x^(1<<i))][1],'#af492d',19)})+'<circle cx="180" cy="180" r="32" fill="#154944"/>'+txt(180,180,r[1],'white',19),360))
+out(u===1?'<h2>'+r[1]+' · '+r[3]+'</h2>'+r[4][0]+note('通行本上经乾至离 30 卦，下经咸至未济 34 卦。《序卦》以义理串联，另可考察两两配对。')+'相邻配对 '+yidata[k^1][1]+'，综卦 '+yidata[f(rev)][1]+'，错卦 '+yidata[f(x^63)][1]+group(B('看配对',k^1)+B('下一卦',(k+1)%64)):'从正上方顺时针依次改变初爻至上爻，点按钮沿网络继续。'+group(map(R(6),i=>{let l=f(x^(1<<i));return B('变'+(i+1)+'爻 → '+yidata[l][1],l)}))+note('64 个节点，每个有 6 个邻居。每条边连接两个节点，因此共有 192 条边。'))};return refresh()}
+let records=[],num=49,completed=[]
+view('<h3>五十用四十九</h3>分两堆，右手挂一；两堆各按四根一组，整除时余四。把挂一和两余数移走，三变后剩数除四。'+range('split','左堆',1,47,24)+group(B('按滑杆做一变',1)+B('随机一变',2)+B('补齐六爻',3)+B('重来',0))+'<div id="log"></div>',B('两法各模拟一万爻',4)+'<div id="dist"></div>')
+function step(left){let right=num-1-left,a=1+mod(left-1,4),b=1+mod(right-1,4);records.push([num,left,right,a,b,num-1-a-b]);num-=1+a+b;if(records.length%3===0){completed.push(num/4);num=49}}
+function randomStep(){let r=rand(4),l=R(num-2).map(i=>i+1).filter(i=>i%4===r);step(l[rand(l.length)])}
+function stats(){let a=[0,0,0,0],b=[0,0,0,0];for(let j=0;j<10000;j++){a[(49-(rand(4)?5:9)-(rand(2)?4:8)-(rand(2)?4:8))/4-6]++;b[rand(2)+rand(2)+rand(2)]++}
+html('dist',tab([['爻','蓍理论','模拟','钱理论','模拟'],...R(4).map(i=>[i+6,[6.25,31.25,43.75,18.75][i]+'%',a[i]/100+'%',[12.5,37.5,37.5,12.5][i]+'%',b[i]/100+'%'])])+note('随机演示对左堆模四的四类余数等概率抽样。首变移走 9 的概率 1/4，后两变各移走 8 的概率 1/2。老阴需三次均取大数，故为 1/16。等概率抽切点是另一模型。'))}
+window.goLab=j=>{if(!j){records=[];completed=[];num=49}if(j===4)return stats()
+if(completed.length<6){if(j===1)step(V('split'));if(j===2)randomStep();if(j===3)while(completed.length<6)randomStep()}
+$('split').max=num-2;$('split').value=Math.floor(num/2);put('splito',$('split').value)
+html('log',tab([['原','左','右挂后','左余','右余','剩'],...records]))
+out('<h3>从初爻开始 · '+completed.length+' / 6</h3>'+completed.map(x=>x+['老阴','少阳','少阴','老阳'][x-6]).join(' → ')+(completed.length===6?note(['本卦','变卦'].map((l,k)=>l+yidata.find(r=>r[2]===sum(completed.map((x,i)=>(k?[6,7].includes(x):x%2)*2**i)))[1]).join(' → ')):'下一变用 '+num+' 根'))};goLab(0);if(u===3)stats()}
+function five(){
+if(u<2||u===11){
+view(range('lat','北纬',0,65,40)+range('slope','坡度',0,70,25)+range('doy','年内第几天',1,365,172)+'<div id="hill"></div>','<a href="#house-plus-0">去住宅采光实验 →</a>')
+window.refresh=()=>{let b=V('lat'),p=V('slope'),n=V('doy'),delta=j=>23.44*Math.sin((j-81)*2*Math.PI/365),h=j=>Math.acos(Math.max(-1,Math.min(1,-Math.tan(b*D)*Math.tan(delta(j)*D))))*24/Math.PI,ang=b-delta(n),y=158-48*Math.tan(p*D)
+html('hill',chart('<polygon points="132,158 180,'+y+' 228,158" fill="#649b82"/>'+txt(95,150,'南坡')+txt(270,150,'北坡')+'<circle cx="'+(180-144*Math.sin(ang*D))+'" cy="'+(158-144*Math.cos(ang*D))+'" r="12" fill="#e7a845"/>'+path('M12 275H348')+path(map(R(365),i=>(i?'L':'M')+(12+i*.92)+' '+(275-4*h(i+1))))+path('M'+(12+(n-1)*.92)+' 178v98','#b74426'),290))
+let light=a=>Math.max(0,Math.cos(a*D)).toFixed(2)
+out('<h2>昼 '+fmt(h(n))+' h · 夜 '+fmt(24-h(n))+' h</h2>太阳赤纬约 '+fmt(delta(n))+'°。正午单位面积直射投影系数，南坡 '+light(ang-p)+'，北坡 '+light(ang+p)+'。'+note(['古人用阴阳描述向背。北半球中纬度山南多向阳，试把纬度改成 10°，观察夏至正午。','下方曲线为平年几何白昼时长，红线为所选日。忽略折射、天气与地形遮挡。'][u]||'保持日期与坡度相同，只改纬度。用两块相同斜板实测照度，记录云量和时刻。投影系数不能推导五行或健康结论。'))};return refresh()}
+if(u===2)return timeline([['《洪范》','水曰润下，火曰炎上，木曰曲直，金曰从革，土爰稼穑。','从水向下、火向上的观察，到木可弯直、金可改变形状、土可种植。<a href="https://www.chinakongzi.org/kzsf/lsjd/shangshu/200711/t20071127_28547.htm">阅读原文</a>'],['顺序之别','《洪范》列水火木金土，本实验以木火土金水画相生环。','分类次序与循环次序作用不同。']])
+let k=0,t=u===4?2:1,active=0
+view('<div id="el"></div><div id="esel"></div>'+range('em','节月顺序（寅月为 1）',1,12,1)+'季末配土 '+S('earth',['辰未戌丑归土','按四季本气'],0),'旺为当令，我生者相，生我者休，克我者囚，我克者死。属于传统分类，不能作为测量值。')
+window.goLab=v=>{stop();if(v===20)return play(()=>{k=(k+t)%5;paint()});if(v===21)return;if(v>=10)t=v-10;else k=v;paint()}
+function paint(){let pos=j=>point(j,5,121),state=R(5).map(j=>['旺','相','死','囚','休'][mod(j-active,5)])
+html('el',chart(path(map(R(6),j=>(j?'L':'M')+pos(j*t%5)))+map(R(5),j=>{let [x,y]=pos(j);return '<circle cx="'+x+'" cy="'+y+'" r="32" fill="'+(j===k?'#a84428':'#174944')+'"/>'+txt(x,y,elements[j]+' '+state[j],'white',15)+txt(x,y+43,ep[j]+' · '+ec[j])})+txt(180,180,elements[k]+(t===1?'生':'克')+elements[(k+t)%5],'#a84428',18),360))
+html('esel',pick(elements,k)+group(B('相生',11,t===1)+B('相克',12,t===2)+B('循环',20)+B('停',21)))
+let e=elements[k]
+out('<h2>'+e+' · '+ep[k]+'方 · '+es[k]+' · '+ec[k]+'</h2>同我 '+e+'，生我 '+elements[(k+4)%5]+'，我生 '+elements[(k+1)%5]+'，我克 '+elements[(k+2)%5]+'，克我 '+elements[(k+3)%5]+note('编号从木 0 开始。('+k+' + '+t+') 除以 5 余 '+((k+t)%5)+'。当前节月 '+branch[(V('em')+1)%12]+'，'+elements[active]+'旺。')+'点击干支反查五行'+group(map(stem,(v,i)=>B(v,i>>1,(i>>1)===k)))+group(map(branch,(v,i)=>B(v,ebIndex(i),ebIndex(i)===k)))+tab([['行','方位','季','干','支','色'],...R(5).map(i=>[elements[i],ep[i],es[i],stem.slice(i*2,i*2+2),eb[i],ec[i]])]))}
+window.refresh=()=>{active=V('em')%3===0&&!V('earth')?2:[0,1,3,4][Math.floor((V('em')-1)/3)];k=active;paint()};refresh()}
+
+const cities=[["北京",39.9,116.4,-7.53],["上海",31.23,121.47,-6.53],["广州",23.13,113.26,-3.28],["成都",30.57,104.07,-2.43],["乌鲁木齐",43.82,87.62,2.5],["哈尔滨",45.8,126.53,-11.34],["固安",39.44,116.3,-7.39],["深圳",22.54,114.06,-3.31],["西安",34.27,108.94,-4.16]],city=()=>S('cityPick',cities.map(c=>c[0]),0),eq=n=>{let b=2*Math.PI*(n-dayOf(new Date(n*DAY).getUTCFullYear(),1,1))/365;return 229.18*(.000075+.001868*Math.cos(b)-.032077*Math.sin(b)-.014615*Math.cos(2*b)-.040849*Math.sin(2*b))}
+function building(){
+if(u===10)return timeline([['坐北朝南','记录冬至正午窗前直射与遮挡。','有阳光不等于全天热舒适。'],['背山面水','核对坡向、排水路径和历史积水点。','地形景观无法保证安全。'],['开门见窗','测量风速、视线与隐私。','开口相对不保证一定有风。'],['方正与横梁','对照可用面积、净高及主观压迫感。','体验因人而异。'],['路冲','记录不同时间的噪声、车灯与交通状况。','证据限于实测指标。'],['财位招财','怎样排除收入、行业和地区差异？','没有可靠证据证明摆件能导致财富增长。']])
+if(u===8||u===9){
+view(city()+range('az','磁方位角 °',0,359,180)+'<div id="mag"></div>','以真北为 0°，顺时针每 15° 一山。磁偏角按 WMM2025 系数估算，2026 年初城市中心海平面参考值，局部磁场会影响读数。<a href="https://www.ngdc.noaa.gov/geomag/calculators/declinationForm.shtml">NOAA 复核</a>')
+window.refresh=()=>{let [name,,,d]=cities[V('cityPick')],a=mod(V('az')+d,360),j=Math.round(a/15)%24
+html('mag',chart(map(mount,(x,i)=>txt(...point(i,24,150),x,j===i?'#b24327':'#174744',19))+path('M180 180L'+point(a,360,127),'#ad4728',4)+path('M180 180L'+point(V('az'),360,112)),360))
+out('<h2>'+name+' · '+mount[j]+'向</h2>磁方位 '+V('az')+'°（绿） + 偏角 '+d+'° = 真方位 '+fmt(a)+'°（红，按 360° 回绕）。'+note('东偏为正，西偏为负。坐'+mount[(j+12)%24]+'向'+mount[j]+'。'))};return refresh()}
+if(u>=4&&u<=6){
+view(range('wind','来风相对正面 °',0,180,25)+range('gap','开窗比例 %',0,100,60)+range('ridge','左侧山高（示意）',0,90,35)+range('land','地面右侧抬升',-45,45,-15)+'<div id="air"></div>','仅为剖面和分量示意，未解流体方程。判断积水还需降雨、土壤和排水设施资料。')
+window.refresh=()=>{let h=V('ridge'),p=V('land'),q=Math.cos(V('wind')*D)*V('gap')/100
+html('air',chart(path('M0 180L58 '+(180-h)+'L119 180H230L360 '+(180-p),'#7a654b',4)+path('M130 180V110H230V180')+path('M180 144h'+(q*148),'#b24928',7)+txt(180,75,q>0.001?'风 →':q<-.001?'← 风':'无正向分量')+txt(180,215,p>0?'两侧高，留意低点':p<0?'右侧低 →':'右侧平'),235))
+out('<h2>开口投影指标 '+fmt(q)+'</h2>开窗比例 × 来风角余弦，正负表示方向。'+note('左侧山顶'+(h>36?'高于':'不高于')+'窗中心。仅比较水平视线，不能由山高直接算出背风区风速。改变地面高度，看水可能流向哪里。'))};return refresh()}
+view(city()+dateBox()+range('clock','北京时间（小时）',0,23.75,12,.25)+range('face','窗朝向 ° · 北0 东90 南180',0,360,u===1?270:180)+(u===7?'':range('floor','住宅楼层',1,40,4))+range('fh','层高 m',2.6,4,3,.1)+range('opp',u===7?'院墙层数':'前楼层数',0,40,u===7?1:7)+range('dist2',u===7?'院落进深 m':'楼间距 m',3,100,u===7?8:25)+range('win','窗高 m',.6,2.4,1.6,.1)+range('roof','屋檐 m',0,3,.6,.1)+range('bal','阳台进深 m',0,4,0,.1),'窗台 0.8 m，檐底齐窗顶。前楼与窗平行且足够宽，按同层高、平地、晴空估算，不含侧墙、树木、折射及漫射光。此图不作为购房或日照合规鉴定。')
+window.refresh=()=>{
+let [,lat,lon]=cities[V('cityPick')],n=date(),y=new Date(n*DAY).getUTCFullYear(),b=lat*D,A=V('face')*D,f=u===7?1:V('floor'),w=V('win'),z=.8+w/2,H=(V('opp')-f+1)*V('fh'),d=V('dist2'),over=V('roof')+V('bal')
+function solar(day){
+let dec=23.44*D*Math.sin(2*Math.PI*(day-dayOf(y,1,1)-80)/365.2422),shift=(lon-120)*4+eq(day)
+return m=>{let t=((m+shift)/4-180)*D,up=Math.sin(b)*Math.sin(dec)+Math.cos(b)*Math.cos(dec)*Math.cos(t),east=-Math.cos(dec)*Math.sin(t),north=Math.cos(b)*Math.sin(dec)-Math.sin(b)*Math.cos(dec)*Math.cos(t),az=mod(Math.atan2(east,north)/D,360),face=east*Math.sin(A)+north*Math.cos(A),slope=up/face,lo=Math.max(.8,H-slope*d),hi=.8+w-slope*over,lit=face>1e-6&&up>0
+return {alt:Math.asin(up)/D,az,hit:lit&&lo<z&&hi>z,deep:lit&&hi>lo?hi/slope:0,shade:lit?Math.min(w,Math.max(0,lo-.8)):0}}}
+let time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+function scan(day,step=5){let fn=solar(day),l=[],count=0,start=null
+for(let m=0;m<=1440;m+=step){if(m<1440&&fn(m).hit){count+=step;if(start===null)start=m}else if(start!==null){l.push(time(start)+'–'+time(m));start=null}}return [count,l.join('、')||'无']}
+let r=solar(n)(V('clock')*60),days=dayOf(y+1,1,1)-dayOf(y,1,1),ts=termList(y)
+out('<h2>窗中心 · '+(r.hit?'有直射':'无直射')+'</h2>高度 '+fmt(r.alt)+'°　方位 '+fmt(r.az)+'°'+note('朝阳时前楼遮住窗下部 '+fmt(r.shade)+' m。地面光斑最远垂直进深 '+fmt(r.deep)+' m（按无限进深）。')+tab([['日期','直射时段','分钟'],...[n,ts[11].n,ts[23].n].map(j=>{let [c,l]=scan(j);return [iso(j),l,c]})])+'<h3>全年窗中心直射时长</h3>'+chart(path('M10 10V158H350')+path(map(R(days),j=>(j?'L':'M')+(10+339*j/days)+' '+(158-scan(dayOf(y,1,1)+j,15)[0]/10)))+txt(32,171,'1 月')+txt(320,171,'12 月'),188)+'逐日曲线按 15 分钟采样，表格按 5 分钟。'+(u===7?'院落按一层北房与南墙剖面，固定观察楼层为一层。宽深比用楼距除墙高，当前 '+(H>0?fmt(d/H):'无墙'):'')+'<p><a href="sunlight.html">看原版窗户剖面实验 →</a></p>')};refresh()}
+
+const formatter=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric'})
+function lunar(n){return formatter.format(n*DAY)}
+function lunarYear(n){return Number(formatter.formatToParts(n*DAY).find(v=>v.type==='relatedYear')?.value)||calc(n).y}
+function calendar(){
+if(!u)return timeline([['秦简《日书》','按日子记录行事宜忌。','用途和后世历书有差别。'],['清代通书','《协纪辨方书》整理建除、黄黑道、宜忌等多套规则。','不同起点与取舍会影响结果。'],['现代历表','公历、农历、节气是日期信息，宜忌另加。','<a href="#date">回基础页逐步验算</a>']])
+view(dateBox()+'<div id="calpanel"></div>','<a href="#date">回到基础页看完整建除和值神轮排、天气对照实验</a>')
+window.goLab=j=>{$('ld').value=iso(j);refresh()}
+window.refresh=()=>{let n=date(),{y,r,d,m,b,g,j,diff}=calc(n)
+html('calpanel','<h3>'+iso(n)+' · '+gz(r)+'日</h3>'+lunar(n)+'<p>'+j.name+'起'+branch[m]+'月 · '+builds[b]+'日 · '+gods[g]+'</p>')
+if(u===1){let list=R(dayOf(y+1,1,1)-dayOf(y,1,1)).map(i=>dayOf(y,1,1)+i)
+return out('按本公历年内的农历日期反查<select onchange="goLab(+this.value)">'+map(list,v=>'<option value="'+v+'" '+(n===v?'selected':'')+'>'+lunar(v)+'</option>')+'</select>'+note('农历由浏览器中国历生成，含闰月。节月按节气划分，朔日不一定换节月。'))}
+if(u===2)return out('该公历日对应的整数日号 JDN = '+(n+2440588)+'。以 2451551 甲子日为基准，差 '+diff+'，模 60 得 '+r+'。'+note('儒略日从正午开始，这里用日期对应的正午整数日号。')+tab(termList(y).filter(t=>t.i%2===0).map(t=>[t.name,iso(t.n),branch[t.m]+'月'])))
+if(u===3){let order=[5,6,7,8,4,-1,-1,9,3,-1,-1,10,2,1,0,11],k=0
+html('calpanel',$('calpanel').innerHTML+'<div id="hand"></div>'+B('顺数一步',-1)+B('重来',-2))
+function show(){html('hand',cells(order,4,v=>v<0?'':(v===(k+m)%12?'<strong class="hot">'+branch[v]+builds[k]+'</strong>':branch[v])))}
+window.goLab=v=>{k=v===-1?(k+1)%12:0;show()};show();return out('地支掌诀展开图。把拇指放到'+branch[m]+'，记作建，从 0 开始顺时针点到'+branch[d]+'。'+note('共走 '+b+' 步，对应 '+builds[b]+'。')+'<a href="ganzhi.html#palmLab">看十二支手掌图</a>')}
+if(u===4)return out('按日支起时，青龙从'+branch[mod(2*d-4,12)]+'时开始。子时整段按本日支排。'+tab(R(12).map(i=>{let k=mod(i-2*d+4,12);return [branch[i]+'时',mod(2*i-1,24)+'点起',gods[k],yellow(k)?'黄':'黑']})))
+if(u===5){html('calpanel',$('calpanel').innerHTML+'规则 '+S('method',['仅值神','仅建除口诀','两者一致才保留'],2)+'<p id="methodOut"></p>')
+let a=yellow(g),c=[1,4,5,7,8,10].includes(b)
+function change(){put('methodOut',['按值神 '+(a?'黄':'黑'),'按建除 '+(c?'列吉':'不列吉'),a===c?'两者一致 · '+(a?'列吉':'不列吉'):'出现分歧，暂不判断'][V('method')])}
+$('method').onchange=change;change();return out('比较同一天的两种算法。值神从青龙起算，建除从月支起算。口诀把除危定执成开列吉。'+note('建除示例宜忌 '+examples[b].replace('|',' / 忌 ')+'。若值神与口诀冲突，简化合参标为分歧。')+'此处是规则对照，不代表任一出版社完整通书。')}
+let a=R(12).fill(0),f=a.slice(),h=a.slice(),run=0,long=0,end,repeat=[],heat='',start=dayOf(y,1,1)
+for(let z=start;z<dayOf(y+1,1,1);z++){let p=calc(z),k=new Date(z*DAY).getUTCMonth(),ok=yellow(p.g);a[p.g]++;f[p.b]++;if(ok)h[k]++;run=ok?run+1:0;if(run>long){long=run;end=z}if(calc(z-1).b===p.b)repeat.push(iso(z).slice(5));if(iso(z).endsWith('-01'))heat+='<br>'+(k+1)+'月 '
+heat+='<button class="heat '+(ok?'sun':'')+'" title="'+iso(z)+' '+gods[p.g]+'" onclick="goLab('+z+')">'+iso(z).slice(-2)+'</button>'}
+html('calpanel',$('calpanel').innerHTML+'金色为黄道，灰色为黑道。点日期查看。'+heat)
+out('<h2>黄 '+sum(h)+' 天 · 黑 '+(sum(a)-sum(h))+' 天</h2>最多 '+R(12).filter(j=>h[j]===Math.max(...h)).map(i=>i+1).join('、')+' 月，最长连续 '+long+' 天（'+iso(end-long+1)+' 至 '+iso(end)+'）。'+tab([['月','黄道天','值神','次数','建除','次数'],...R(12).map(j=>[j+1,h[j],gods[j],a[j],builds[j],f[j]])])+'与前一天建除相同的日期 '+repeat.join('、'))};refresh()}
+function pillar(){
+if(u===7||u===8){
+view('起年 '+S('year0',[1901,1960,1984,2000,2020,2026],2)+range('years','枚举年数',1,74,60)+B('逐日枚举十二时辰',0)+range('pop','假设人口（百万）',1,8000,1400)+'<p id="population"></p>','只算常规北京时间、立春日换年、零点换日。相同符号不能推出相同人生。')
+window.refresh=()=>put('population','按理论上限均分，平均 '+fmt(V('pop')*1e6/518400)+' 人一组。')
+window.goLab=()=>{let y=[1901,1960,1984,2000,2020,2026][V('year0')],set=new Set(),a=dayOf(y,1,1),z=dayOf(y+V('years'),1,1)
+for(let n=a;n<z;n++){let p=calc(n),yr=mod(p.y-4-(n<termList(p.y)[2].n),60);for(let l=0;l<12;l++)set.add(((yr*12+p.m)*60+p.r)*12+l)}
+out('年干确定月干，日干确定时干。60 × 12 × 60 × 12 = 518,400 是组合上限。'+note(iso(a)+' 至 '+iso(z-1)+'，共 '+(z-a)*12+' 个时辰样本，实际出现 '+set.size+' 种，重复样本 '+((z-a)*12-set.size)+'。'))};refresh();return goLab()}
+view(dateBox()+'<label>中国标准时间 <input id="bt" type="time" value="12:00" onchange="refresh()"></label>'+city()+'<label>换年 '+S('yb',['立春','春节'],0)+'</label>时刻 '+S('solarTime',['标准时','真太阳时'],u===5?1:0)+'　换日 '+S('db',['00:00','23:00'],0)+'<div id="palm2"></div>','精度说明：立春与月界按北京时间交节日整天处理，春节仅切换年柱，月干仍按立春节年。真太阳时修正只用于日、时柱。<a href="#pillars">手动配柱</a>')
+window.refresh=()=>{let n=date(),p=calc(n),time=$('bt').valueAsNumber/60000;if(!Number.isFinite(time))return out('请填入时间')
+let lon=cities[V('cityPick')][2],cor=4*(lon-120)+eq(n),z=Math.round(time+V('solarTime')*cor),m=mod(z,1440),h=Math.floor((m+60)/120)%12,dd=n+Math.floor(z/1440)+ +(V('db')&&m>=1380),r=calc(dd).r,y=p.y-(n<termList(p.y)[2].n)-4,yr=V('yb')?lunarYear(n)-4:y,t=mod(y,5)*2+2,v=r%5*2,k=mod(p.m-2,12),four=[gz(yr),stem[(t+k)%10]+branch[p.m],gz(r),stem[(v+h)%10]+branch[h]],dist=R(5).fill(0)
+four.forEach(l=>{dist[stem.indexOf(l[0])>>1]++;dist[ebIndex(branch.indexOf(l[1]))]++})
+let mouse=u===4,start=mouse?v:t,target=mouse?h:k,l=0,order=[5,6,7,8,4,-1,-1,9,3,-1,-1,10,2,1,0,11]
+function paint(){html('palm2','<h3>'+(mouse?'五鼠遁 · 子时起':'五虎遁 · 寅月起')+'</h3>'+cells(order,4,a=>{let i=mod(a-(mouse?0:2),12);return a<0?'':B(stem[(start+i)%10]+branch[a],i,i===l)})+group(B('起点',0)+B('下一步',(l+1)%12)+B('到目标',target))+'已走 '+l+' 步。掌图按食指至小指四列展开，沿外缘顺时针数。')}
+window.goLab=i=>{l=i;paint()};paint()
+out('<h2>'+four.join('　')+'</h2>年、月、日、时各配一干一支。'+note('立春年 '+gz(y)+'，春节年 '+gz(lunarYear(n)-4)+'。'+p.j.name+'起'+branch[p.m]+'月。寅月从'+stem[t%10]+'起走 '+k+' 步。')+'日柱基准 2000-01-07，所用日差 '+(dd-dayOf(2000,1,7))+'，模 60 得 '+r+'。子时从'+stem[v]+'起走 '+h+' 步。'+note('经度 '+lon+'°，经差修正 '+fmt(4*(lon-120))+' 分，均时差约 '+fmt(eq(n))+' 分。计算用时 '+iso(n+Math.floor(z/1440))+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0'))+map(elements,(x,i)=>x+dist[i]+'　')+'<p>只统计八个明字，不计藏干。</p>'+tab([['年干 / 日干','寅月','子时'],...R(5).map(i=>[stem[i]+stem[i+5],stem[(2*i+2)%10]+'寅',stem[2*i]+'子'])]))};refresh()}
+
+function zodiac(){
+if(!u)return timeline([['秦简《日书》','睡虎地秦简有地支配动物的记录，部分组合和今天不同。','“盗者”段按失窃日推论，不能单独证明已普遍用来标生年。'],['东汉《论衡》','《物势》等篇可与今天的配对比较。','有对应关系不等于已知每种动物入选的理由。'],['生年属相','南北朝文献可见以动物记生年的例子。','<a href="https://www.ihchina.cn/art/detail/id/30798.html">研究史料与起源争议</a>。赛跑传说另作民俗故事读。']])
+if(u===5)return timeline([['中国','卯兔、辰龙、亥猪。','各地也流传不同的排序故事。'],['越南','卯位常以猫代兔，丑位常见水牛。','不能仅凭动物差异确定传播路线。'],['日本','亥常画作野猪。','同一位置的文化意象可以发生变化。'],['泰国','一些传统以那伽蛇神表现龙年。','同一地区也可有不同图像传统。']])
+if(u===7){let n=0,c=0;view('这里随机把一段话贴上生肖标签。先猜命中率，再看随机结果。'+group(B('开始下一轮',2)+B('像我',1)+B('不像我',0))+'<p id="quote"></p>','真实检验需盲法、预注册指标和独立样本。几何关系与性格、婚姻之间没有由此推出的因果联系。')
+let z;window.goLab=i=>{if(i===2){z=rand(12);put('quote',['你喜欢独处，也珍惜可靠的朋友。','你愿意尝试新事物，但也重视稳定。','你希望得到认可，有时也会自我怀疑。'][rand(3)]);out('标签已随机生成。')}else if(z!=null){n++;c+=i;out('揭晓 · '+zoo[z]+'。累计 '+c+' / '+n+' 次觉得相似。宽泛描述可能让人觉得准确。');z=null}};return goLab(2)}
+view('公元年份 <input id="zy" type="number" min="1" max="9999" value="2026" onchange="refresh()">'+group(B('前十二年',-12)+B('下一年',1)+B('后十二年',12))+'<div id="zc"></div>'+range('zhour','钟点',0,23,12),'以当年春节后为年标签，早期年份为周期外推。<a href="ganzhi.html">按生日查分界</a>')
+window.goLab=i=>{$('zy').value=Math.min(9999,Math.max(1,V('zy')+i));refresh()}
+window.refresh=()=>{let y=V('zy');if(!$('zy').validity.valid||!y)return out('请输入 1 至 9999 的整数')
+let j=mod(y-4,12),o=(j+6)%12,p=mod(1-j,12),t=(j+4)%12,r=(j+8)%12,h=Math.floor((V('zhour')+1)/2)%12
+html('zc',chart(path('M'+point(j,12,120)+'L'+point(o,12,120),'#a44a2b')+path('M'+point(j,12,120)+'L'+point(p,12,120),'#c78d26',4)+path('M'+point(j,12,120)+'L'+point(t,12,120)+'L'+point(r,12,120)+'Z')+map(branch,(x,i)=>txt(...point(i,12,152),x+zoo[i],i===j?'#b44123':'#164542',17)),360)+group(map(zoo,(x,i)=>B(x,mod(i-j,12),i===j))))
+out('<h2>'+gz(y-4)+' · '+zoo[j]+'年</h2>按当前年份向后选最近同属相年。钟点对应 '+branch[h]+'时 · '+zoo[h]+note('红色六冲 '+zoo[o]+'，金色六合 '+zoo[p]+'，绿色三合 '+zoo[j]+zoo[t]+zoo[r]+'。三合每隔四格，六冲相隔六格。')+tab(R(6).map(i=>{let a=y+12*i;return [a,gz(a-4),elements[mod(a-4,10)>>1]+zoo[j]]}))+'每隔十二年，天干移两位，奇偶不变。五次后回到同一干支。几何配对不能预测婚姻。')};refresh()}
+function wheel(){
+let enabled=R(15).map(()=>true),rot=R(15).map(()=>0),focus=11
+const names='太极 两仪四象 先天 后天 五行 天干 地支 生肖 时辰 月建 消息卦 节气 二十四山 甲子 日历'.split(' ')
+view('<div id="disk"></div>'+range('zoom','图面放大倍数',1,4,1,.5)+'放大后可横向拖动查看，点外圈日期或节气联动。',dateBox()+'<div id="termsPick"></div>选层 '+S('layer',names,focus)+group(B('显隐',-1)+B('左转',-2)+B('右转',-3)+B('回正',-4)+B('仅看本层',-5)+B('全部显示',-6))+'<p id="hint"></p><div id="legend"></div>')
+window.goLab=a=>{focus=V('layer');if(a>=0)$('ld').value=iso(a);else if(a===-1)enabled[focus]=!enabled[focus];else if(a===-5)enabled=R(15).map(j=>j===focus);else if(a===-6)enabled.fill(true);else rot[focus]=a===-4?0:rot[focus]+(a===-2?-15:15);refresh()}
+window.refresh=()=>{let n=date(),p=calc(n),y=p.y,ts=termList(y),start=dayOf(y,1,1),len=dayOf(y+1,1,1)-start,m=p.m,k=mod(Math.round(m*8/12),8),e=ebIndex(m),doy=n-start,lon=(285+p.last.i*15)%360
+let arr=[['☯'],['阳·太阳','阳·少阴','阴·少阳','阴·太阴'],pre,post,elements,stem,branch,zoo,R(12).map(j=>mod(j*2-1,24)+'时'),Array.from(branch,v=>v+'月'),msgs,terms,mount,R(60).map(gz),R(len).map(j=>iso(start+j).slice(5))]
+let hit=[-1,-1,k,k,e,p.r%10,m,m,m,m,m,p.last.i,2*m,p.r,doy]
+let svg=''
+arr.forEach((v,j)=>{if(!enabled[j])return
+let r=j?32+j*29:0,turn=rot[j]+(j===11?15:0)
+svg+='<g transform="rotate('+turn+' 480 480)"><circle cx="480" cy="480" r="'+(r+14)+'" fill="none" stroke="#dacfb8"/>'
+svg+=map(v,(l,i)=>{let [x,y0]=point(i,v.length,r,480),a=i*360/v.length,hot=i===hit[j],link=j===14?start+i:j===11?ts[i].n:[6,7,8,9,10].includes(j)?ts[mod(2*i-2,24)].n:null
+return '<g '+(link==null?'':'style="cursor:pointer" onclick="goLab('+link+')"')+' transform="rotate('+a+' 480 480)">'+(j===14?path('M480 '+(480-r-11)+'v22',hot?'#ba4027':i%2?'#aac0b2':'#719087',hot?6:3)+(l.endsWith('-01')?txt(480,13,l.slice(0,2),'#154944',13):''):txt(480,480-r,l,hot?'#c23913':'#184944',!j?46:j===1?11:j===13?14:18))+'<title>'+l+'</title></g>'})
+svg+='</g>'})
+html('disk','<div class="scroll"><div style="width:'+V('zoom')*100+'%">'+chart(svg,960,960)+'</div></div>')
+out('<h2>'+iso(n)+' · '+gz(p.r)+'日</h2>最近节气 '+p.last.name+'，交节黄经 '+lon+'°，交节直射纬度约 '+fmt(Math.asin(Math.sin(23.44*D)*Math.sin(lon*D))/D)+'°。北半球节令属'+('冬冬春春春春春春夏夏夏夏夏夏秋秋秋秋秋秋冬冬冬冬'[p.last.i])+'。'+note(branch[m]+'月 · '+zoo[m]+' · '+elements[e]+' · '+dirs[k]+' · 后天'+post[k]+' · '+msgs[m]+(p.last.i===23?' · 冬至一阳生':p.last.i===11?' · 夏至一阴生':'')))
+html('termsPick','<div class="minis">'+map(ts,t=>B(t.name,t.n,t.i===p.last.i))+'</div>')
+focus=V('layer');put('hint',names[focus]+' · '+rot[focus]+'° · '+(enabled[focus]?'可见':'隐藏')+'。转动只改变图面。')
+html('legend',tab(names.map((l,i)=>[l,enabled[i]?'显':'隐',arr[i][hit[i]]||'示意',['中心图标','四象顺列','北起顺时针','北起顺时针','按月支配属，非方位','日干','月支，子在北','月支配属','月支所配起时','十二节换月','复起子月','小寒起，等角','北起子山','甲子起，按日柱','元旦起，逐日'][i]]))+'月支方向取最近八方。各圈起点独立，径向相邻不代表因果或固定对应。')};refresh()}
+;[het,squares,extra,five,building,calendar,pillar,zodiac,wheel][s]()}
+
+function route(){yiStop();endLab();
+let [slug,mode,unit]=location.hash.slice(1).split("-");idx=slug==="wheel"?8:Math.max(0,ids.indexOf(slug))
 html('tabs',map(ids,(x,i)=>'<a class="'+(idx===i?'active':'')+'" href="#'+x+'">0'+(i+1)+'　'+titles[i]+'</a>'))
-let n=(idx+1)%8;$('next').href='#'+ids[n];put('next','下一题 · '+titles[n]+' →')
-;[hetu,square,gua,wuxing,house,dates,pillars,animals][idx]()
+let n=idx===8?0:(idx+1)%8;
+
+document.getElementById('linksLab')?.remove()
+$('lab').insertAdjacentHTML('beforebegin','<div class="moreLab" id="linksLab"><a href="'+(idx===8?'#hetu':mode==='plus'?'#'+ids[idx]:'#'+ids[idx]+'-plus-0')+'">'+(idx===8?'返回八专题':mode==='plus'?'← 基础实验':'进入'+titles[idx]+'进阶实验 →')+'</a><a href="#wheel">十五层联动罗盘</a></div>')
+$('next').href='#'+ids[n];put('next','下一题 · '+titles[n]+' →')
+if(idx===8||mode==="plus")studio(idx,unit);else [hetu,square,gua,wuxing,house,dates,pillars,animals][idx]()
 window.scrollTo(0,0)}
 window.onhashchange=route;route()
 </script></html>
